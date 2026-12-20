@@ -7,7 +7,7 @@
     "showRule": "class.ciif noi zisong@html&&class.content definitions jnr@html&&class.content definitions xnr@html&&#gyjs@html&&#7BAD_2@html&&#7BAD_3@html&&#7BAD_5@html&&#wljs@html"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "name": "百度汉语",
     "sortNumber": 2,
     "urlRule": "https://dict.baidu.com/s?wd={{key}}",
@@ -18,6 +18,6 @@
     "name": "萌典普通话",
     "sortNumber": 3,
     "urlRule": "https://www.moedict.tw/a/{{key}}.json",
-    "showRule": "@js:try{var j=JSON.parse(result),o=[];function add(s){if(s!==undefined&&s!==null&&String(s)!==\"\")o.push(String(s));}add(\"<h2>\"+(j.title||key)+\"</h2>\");if(j.radical||j.stroke_count)add(\"<p>部首：\"+(j.radical||\"\")+\"　笔画：\"+(j.stroke_count||\"\")+\"</p>\");(j.heteronyms||[]).forEach(function(h){var p=[];if(h.bopomofo)p.push(\"注音：\"+h.bopomofo);if(h.pinyin)p.push(\"拼音：\"+h.pinyin);if(p.length)add(\"<p>\"+p.join(\"　\")+\"</p>\");(h.definitions||[]).forEach(function(d){var s=\"<div>\";if(d.type)s+=\"<b>【\"+d.type+\"】</b> \";if(d.def)s+=d.def;if(d.example&&d.example.length)s+=\"<p>例：\"+d.example.join(\"；\")+\"</p>\";if(d.quote&&d.quote.length)s+=\"<p>出处：\"+d.quote.join(\"；\")+\"</p>\";if(d.synonyms)s+=\"<p>近义词：\"+d.synonyms+\"</p>\";if(d.antonyms)s+=\"<p>反义词：\"+d.antonyms+\"</p>\";if(d.link&&d.link.length)s+=\"<p>相关：\"+d.link.join(\"；\")+\"</p>\";s+=\"</div>\";add(s);});});if(j.translation){Object.keys(j.translation).forEach(function(k){var v=j.translation[k];if(v&&v.length)add(\"<p>\"+k+\"：\"+v.join(\"；\")+\"</p>\");});}o.length?o.join(\"\"):\"该词条暂无释义\";}catch(e){\"萌典数据解析失败：\"+e;}"
+    "showRule": "@js:try{var j=JSON.parse(result),o=[];function add(s){if(s!==undefined&&s!==null&&String(s)!==\"\")o.push(String(s));}add(\"<h2>\"+(j.title||\"词条\")+\"</h2>\");if(j.radical||j.stroke_count)add(\"<p>部首：\"+(j.radical||\"\")+\"　笔画：\"+(j.stroke_count||\"\")+\"</p>\");(j.heteronyms||[]).forEach(function(h){var p=[];if(h.bopomofo)p.push(\"注音：\"+h.bopomofo);if(h.pinyin)p.push(\"拼音：\"+h.pinyin);if(p.length)add(\"<p>\"+p.join(\"　\")+\"</p>\");(h.definitions||[]).forEach(function(d){var s=\"<div>\";if(d.type)s+=\"<b>【\"+d.type+\"】</b> \";if(d.def)s+=d.def;if(d.example&&d.example.length)s+=\"<p>例：\"+d.example.join(\"；\")+\"</p>\";if(d.quote&&d.quote.length)s+=\"<p>出处：\"+d.quote.join(\"；\")+\"</p>\";if(d.synonyms)s+=\"<p>近义词：\"+d.synonyms+\"</p>\";if(d.antonyms)s+=\"<p>反义词：\"+d.antonyms+\"</p>\";if(d.link&&d.link.length)s+=\"<p>相关：\"+d.link.join(\"；\")+\"</p>\";s+=\"</div>\";add(s);});});if(j.translation){Object.keys(j.translation).forEach(function(k){var v=j.translation[k];if(v&&v.length)add(\"<p>\"+k+\"：\"+v.join(\"；\")+\"</p>\");});}o.length?o.join(\"\"):\"该词条暂无释义\";}catch(e){\"萌典数据解析失败：\"+e;}"
   }
 ]
