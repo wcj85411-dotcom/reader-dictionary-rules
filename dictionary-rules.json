@@ -1,0 +1,100 @@
+[
+  {
+    "enabled": true,
+    "name": "海词中文",
+    "sortNumber": 0,
+    "urlRule": "https://hanyu.dict.cn/{{key}}",
+    "showRule": "@js:try{var d=org.jsoup.Jsoup.parse(result);d.select(\"script,#header,#footer,#page-share,.mslide,.title\").remove();var x=d.select(\"#cy\");x.size()>0?x.html():d.body().html();}catch(e){result;}"
+  },
+  {
+    "enabled": true,
+    "name": "百度汉语",
+    "sortNumber": 1,
+    "urlRule": "https://dict.baidu.com/s?wd={{key}}",
+    "showRule": "@js:try{var d=org.jsoup.Jsoup.parse(result);var x=d.select(\"#content-panel\");x.size()>0?x.html():d.body().html();}catch(e){result;}"
+  },
+  {
+    "enabled": false,
+    "name": "象形字典（待接口复核）",
+    "sortNumber": 2,
+    "urlRule": "https://api.lianzhitong.com/api/v2/zidian/word?appkey=2&word={{key}}",
+    "showRule": "tag.body@all"
+  },
+  {
+    "enabled": true,
+    "name": "海词英文",
+    "sortNumber": 3,
+    "urlRule": "https://apii.dict.cn/mini.php?q={{key}}",
+    "showRule": "tag.body@all"
+  },
+  {
+    "enabled": true,
+    "name": "必应（网页搜索辅助）",
+    "sortNumber": 4,
+    "urlRule": "https://cn.bing.com/search?q={{key}}&mkt=zh-CN",
+    "showRule": "tag.body@all"
+  },
+  {
+    "enabled": true,
+    "name": "哔哩（视频搜索辅助）",
+    "sortNumber": 5,
+    "urlRule": "https://search.bilibili.com/all?keyword={{key}}",
+    "showRule": "tag.body@all"
+  },
+  {
+    "enabled": true,
+    "name": "汉语字典",
+    "sortNumber": 6,
+    "urlRule": "https://www.hanyuguoxue.com/zidian/search?type=all&words={{key}}",
+    "showRule": "class.card main-card@html"
+  },
+  {
+    "enabled": true,
+    "name": "汉语词典",
+    "sortNumber": 7,
+    "urlRule": "https://m.hao86.com/ciyu_search/{{key}}/",
+    "showRule": "class.text-description@html&&class.grap_contnet_item@html&&class.zaoju_article@html"
+  },
+  {
+    "enabled": true,
+    "name": "有道（翻译辅助）",
+    "sortNumber": 8,
+    "urlRule": "https://m.youdao.com/translate,{'method':'POST','headers':{'user-agent':'Mozilla/5.0'},'body':'inputtext={{key}}&type=AUTO'}",
+    "showRule": "@js:try{var d=org.jsoup.Jsoup.parse(result);var a=d.select(\"#inputText\").text(),b=d.select(\"#translateResult\").text();a||b?\"<h3>原文</h3>\"+a+\"<h3>翻译</h3>\"+b:d.body().html();}catch(e){result;}"
+  },
+  {
+    "enabled": true,
+    "name": "新华字典",
+    "sortNumber": 9,
+    "urlRule": "@js:var k=String(key||'');var e=java.encodeURI(k,'UTF-8');if(k.length===1)'https://zidian.gushici.net/search/zi.php?zi='+e;else 'https://cidian.gushici.net/ciyu/'+e+'/'",
+    "showRule": "tag.body@all"
+  },
+  {
+    "enabled": true,
+    "name": "萌典普通话",
+    "sortNumber": 10,
+    "urlRule": "https://www.moedict.tw/a/{{key}}.json",
+    "showRule": "@js:try{var j=JSON.parse(result),o=[\"<h2>\"+(j.t||key)+\"</h2>\"];(j.h||[]).forEach(function(h){if(h.p)o.push(\"<p>读音：\"+h.p+\"</p>\");(h.d||[]).forEach(function(d){if(d.f)o.push(\"<p><b>\"+d.f+\"</b></p>\");Object.keys(d).forEach(function(k){if(Array.isArray(d[k]))d[k].forEach(function(v){o.push(\"<div>\"+v+\"</div>\");});});});});o.length>1?o.join(\"\"):\"暂无释义\";}catch(e){\"萌典数据解析失败\";}"
+  },
+  {
+    "enabled": true,
+    "name": "萌典台语",
+    "sortNumber": 11,
+    "urlRule": "https://www.moedict.tw/t/{{key}}.json",
+    "showRule": "@js:try{var j=JSON.parse(result),o=[\"<h2>\"+(j.t||key)+\"</h2>\"];(j.h||[]).forEach(function(h){if(h.p)o.push(\"<p>读音：\"+h.p+\"</p>\");(h.d||[]).forEach(function(d){if(d.f)o.push(\"<p><b>\"+d.f+\"</b></p>\");Object.keys(d).forEach(function(k){if(Array.isArray(d[k]))d[k].forEach(function(v){o.push(\"<div>\"+v+\"</div>\");});});});});o.length>1?o.join(\"\"):\"暂无释义\";}catch(e){\"萌典数据解析失败\";}"
+  },
+  {
+    "enabled": true,
+    "name": "汉典",
+    "sortNumber": 12,
+    "urlRule": "https://www.zdic.net/hans/{{key}}",
+    "showRule": "class.ciif noi zisong@html&&class.content definitions jnr@html&&class.content definitions xnr@html&&#gyjs@html&&#7BAD_2@html&&#7BAD_3@html&&#7BAD_5@html&&#wljs@html"
+  },
+  {
+    "enabled": true,
+    "name": "海词（备用入口）",
+    "sortNumber": 13,
+    "urlRule": "https://dict.cn/search?q={{key}}",
+    "showRule": "class.main@html"
+  }
+]
