@@ -1,0 +1,26 @@
+name: Shuowen structured text layers
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/build_structured_layers.py"
+      - ".github/workflows/shuowen-structured-layers.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch upstream structured data
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Build normalized layers
+        run: python shuowen/tools/build_structured_layers.py /tmp/upstream-shuowen/Codes/data shuowen/build
+      - name: Validate and upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-structured-layers
+          path: |
+            shuowen/build/shuowen-layered.jsonl
+            shuowen/build/shuowen-layered-validation.json
+            shuowen/build/shuowen-layered-validation.md
