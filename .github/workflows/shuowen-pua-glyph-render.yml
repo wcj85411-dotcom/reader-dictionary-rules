@@ -16,12 +16,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Fetch public upstream source files
         run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
-      - name: Install fontTools
+      - name: Install fontTools and lxml
         run: python -m pip install --disable-pip-version-check fonttools lxml
       - name: Render PUA glyph outlines to SVG
         run: python shuowen/tools/render_pua_glyphs.py /tmp/upstream-shuowen /tmp/shuowen-pua-glyphs
-      - name: Inspect PUA and inline image run order\n        run: python shuowen/tools/inspect_pua_run_order.py /tmp/upstream-shuowen /tmp/shuowen-pua-run-order\n      - name: Upload private inspection artifact
+      - name: Inspect PUA and inline image run order
+        run: python shuowen/tools/inspect_pua_run_order.py /tmp/upstream-shuowen /tmp/shuowen-pua-run-order
+      - name: Upload private inspection artifact
         uses: actions/upload-artifact@v4
         with:
           name: shuowen-pua-glyph-outlines
-          path: |\n            /tmp/shuowen-pua-glyphs/\n            /tmp/shuowen-pua-run-order/
+          path: |
+            /tmp/shuowen-pua-glyphs/
+            /tmp/shuowen-pua-run-order/
