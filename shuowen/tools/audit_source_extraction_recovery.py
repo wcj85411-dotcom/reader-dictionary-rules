@@ -62,7 +62,7 @@ for label,filename in docs:
    if c=="660000" and b is True:marked.append(r.text)
    formats[(cs or "none",bs or "none")]+=len(r.text)
   xml=p._p;draw=len(xml.xpath(".//w:drawing"))+len(xml.xpath(".//w:pict"));obj=len(xml.xpath(".//w:object"))
-  rows.append({"para":i,"heading":heading,"hn":norm(heading),"text":t,"tn":norm(t),"colors":colors,"formats":formats,"bold":boldchars,"marked":"".join(marked),"draw":draw,"obj":obj,"pua":pua(t)})
+  rows.append({"para":i,"heading":heading,"hn":norm(heading),"text":t,"tn":norm(t),"style":style,"colors":colors,"formats":formats,"bold":boldchars,"marked":"".join(marked),"draw":draw,"obj":obj,"pua":pua(t)})
  parsed[label]=rows
 # Reproduce strict editable exact-radical prefix lookup, then search all headings and all versions.
 queue=[];candidates=[];relcounts=collections.Counter()
@@ -81,7 +81,7 @@ def prefix_hits(label,prefix):
 for e in entries:
  h,r=norm(e["head"]),norm(e["rad"])
  if not h:continue
- strict=any(p["hn"]==r for p in prefix_hits("editable",h))
+ strict=any(p["hn"]==r and not p["style"].startswith("Heading") for p in prefix_hits("editable",h))
  if strict:continue
  found=[]
  for label,_ in docs:
