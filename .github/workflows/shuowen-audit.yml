@@ -1,4 +1,5 @@
 name: Shuowen JSON audit
+# Re-run audit when audit script/reporting logic changes.
 
 on:
   workflow_dispatch:
