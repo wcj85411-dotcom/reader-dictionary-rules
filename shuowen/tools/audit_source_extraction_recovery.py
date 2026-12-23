@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Recover strict radical misses across three DOCX versions; export metadata, not source prose."""
-import collections,csv,hashlib,json,re,sys,zipfile
+import collections,csv,hashlib,json,re,sys,zipfile,posixpath
 from lxml import etree
 from pathlib import Path
 from docx import Document
@@ -116,14 +116,14 @@ for label,filename in docs:
    except Exception as ex:
     part_inventory.append({"doc_version":label,"part":part,"paragraphs":0,"textbox_paragraphs":0,"table_paragraphs":0,"pua_chars":0,"parse_error":str(ex)})
     continue
-   ps=root.xpath(".//w:p",namespaces=WNS);tb_count=table_count=pua_count=0
+   ps=root.xpath(".//w:p",namespaces=WNS);tb_count=table_count=pua_count=0;pua_counter=collections.Counter()
    for ix,p in enumerate(ps,1):
     txt="".join(p.xpath(".//w:t/text()",namespaces=WNS))
     if not txt:continue
     in_tb=bool(p.xpath("ancestor::w:txbxContent",namespaces=WNS))
     in_table=bool(p.xpath("ancestor::w:tbl",namespaces=WNS))
     tb_count+=int(in_tb);table_count+=int(in_table)
-    puas=pua(txt);pua_count+=sum(len(x) for x in pua(txt))
+    puas=pua(txt);pua_count+=sum(1 for ch in txt if any(a<=ord(ch)<=b for a,b in ranges));pua_counter.update(puas)
     drawings=len(p.xpath(".//w:drawing",namespaces=WNS))+len(p.xpath(".//w:pict",namespaces=WNS))
     objects=len(p.xpath(".//w:object",namespaces=WNS))
     embeds=p.xpath(".//a:blip/@r:embed",namespaces={"a":"http://schemas.openxmlformats.org/drawingml/2006/main",**RNS})
@@ -132,10 +132,38 @@ for label,filename in docs:
      h=norm(e["head"])
      if not h or not normalized_text.startswith(h):continue
      ooxml_candidates.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"part":part,"paragraph_index":ix,"paragraph_text":txt,"is_textbox":in_tb,"is_table":in_table,"drawing_count":drawings,"object_count":objects,"embedded_image_relationships":";".join(embeds),"has_pua":bool(puas),"pua_codepoints":";".join(puas),"paragraph_sha256":sha(txt),"evidence":"raw OOXML w:p text; includes nested paragraphs and non-body parts","conclusion":"ooxml_candidate_needs_review"})
-   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_codepoints_observed":pua_count,"parse_error":""})
+   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_character_count":pua_count,"distinct_pua_codepoints":";".join(f"{k}:{v}" for k,v in sorted(pua_counter.items())),"parse_error":""})
 write_csv(out/"source-extraction-ooxml-candidates.csv",ooxml_candidates)
 write_csv(out/"source-extraction-ooxml-part-inventory.csv",part_inventory)
+# Inventory all embedded media and relationship targets in each DOCX package.
+media_inventory=[];relationship_inventory=[]
+for label,filename in docs:
+ with zipfile.ZipFile(up/filename) as zf:
+  media_names={n for n in zf.namelist() if n.startswith("word/media/") and not n.endswith("/")}
+  targets=collections.defaultdict(list)
+  for relpart in (n for n in zf.namelist() if n.endswith(".rels")):
+   try: relroot=etree.fromstring(zf.read(relpart))
+   except Exception: continue
+   source_part=relpart.replace("/_rels/","/")[:-5]
+   for rel in relroot:
+    rid=rel.get("Id","");target=rel.get("Target","");mode=rel.get("TargetMode","")
+    resolved=target if mode=="External" else posixpath.normpath(posixpath.join(posixpath.dirname(source_part),target))
+    relationship_inventory.append({"doc_version":label,"source_part":source_part,"relationship_id":rid,"target":target,"resolved_target":resolved,"target_mode":mode})
+    if resolved in media_names: targets[resolved].append(f"{source_part}#{rid}")
+  for name in sorted(media_names):
+   blob=zf.read(name)
+   media_inventory.append({"doc_version":label,"media_part":name,"extension":Path(name).suffix.lower(),"bytes":len(blob),"sha256":hashlib.sha256(blob).hexdigest(),"relationship_references":";".join(targets.get(name,[])),"reference_count":len(targets.get(name,[]))})
+write_csv(out/"source-extraction-media-inventory.csv",media_inventory)
+write_csv(out/"source-extraction-relationships.csv",relationship_inventory)
 summary["ooxml_paragraph_candidates"]=len(ooxml_candidates)
+summary["ooxml_distinct_json_ids"]=len({x["json_id"] for x in ooxml_candidates})
+summary["ooxml_media_files"]=len(media_inventory)
+summary["ooxml_media_referenced_files"]=sum(bool(x["reference_count"]) for x in media_inventory)
+summary["ooxml_media_unreferenced_files"]=sum(not x["reference_count"] for x in media_inventory)
+summary["ooxml_media_total_bytes"]=sum(x["bytes"] for x in media_inventory)
+summary["ooxml_relationship_rows"]=len(relationship_inventory)
+summary["pua_character_count"]=sum(int(x["pua_character_count"]) for x in part_inventory)
+summary["pua_distinct_codepoints"]=len({p.split(":")[0] for x in part_inventory for p in x["distinct_pua_codepoints"].split(";") if p})
 summary["ooxml_textbox_candidates"]=sum(bool(x["is_textbox"]) for x in ooxml_candidates)
 summary["ooxml_table_candidates"]=sum(bool(x["is_table"]) for x in ooxml_candidates)
 summary["ooxml_candidates_with_pua"]=sum(bool(x["has_pua"]) for x in ooxml_candidates)
