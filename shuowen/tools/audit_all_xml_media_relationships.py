@@ -111,3 +111,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Audit entry point: this module is invoked by the shuowen-image-crosswalk workflow.
