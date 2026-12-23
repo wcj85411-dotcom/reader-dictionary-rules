@@ -84,6 +84,42 @@ for label,rows in doc_paras.items():
     "paragraph_preview":re.sub(r"\s+"," ",p["text"])[:120]})
 with (out/"json-docx-crosswalk.csv").open("w",encoding="utf-8-sig",newline="") as f:
  w=csv.DictWriter(f,fieldnames=list(cross[0]) if cross else ["doc","id","wordhead"]); w.writeheader(); w.writerows(cross)
+# Preserve the complete Heading 1/2 inventory, including headings with no strict wordhead match.
+heading_rows=[]
+for label,rows in doc_paras.items():
+ for p in rows:
+  if p["style"].startswith("Heading"):
+   heading_rows.append({"doc":label,"paragraph":p["paragraph"],"style":p["style"],
+    "heading1":p["heading1"],"heading2":p["heading2"],"text":p["text"]})
+with (out/"docx-heading-inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
+ fields=["doc","paragraph","style","heading1","heading2","text"]
+ w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(heading_rows)
+# For unmatched entries, retain a separate low-confidence queue of prefix hits in other radical sections.
+unmatched=[]
+for label,rows in doc_paras.items():
+ matched_ids={x["id"] for x in cross if x["doc"]==label}
+ first_char=collections.defaultdict(list)
+ for p in rows:
+  if not p["style"].startswith("Heading") and p["text_norm"]:
+   first_char[p["text_norm"][0]].append(p)
+ for e in entries:
+  if e["id"] in matched_ids: continue
+  head=norm(e["wordhead"]); rad=norm(e["radical"])
+  if not head: continue
+  hits=[]
+  for p in first_char.get(head[0],[]):
+   if p["text_norm"].startswith(head):
+    hits.append(p)
+  same=[p for p in hits if norm(p["heading2"])==rad]
+  other=[p for p in hits if norm(p["heading2"])!=rad]
+  for p in (same+other)[:5]:
+   unmatched.append({"doc":label,"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],
+    "radical":e["radical"],"candidate_paragraph":p["paragraph"],"candidate_heading2":p["heading2"],
+    "candidate_type":"same_radical_prefix_but_not_in_strict_crosswalk" if p in same else "prefix_hit_under_different_heading",
+    "preview":re.sub(r"\\s+"," ",p["text"])[:100]})
+with (out/"unmatched-review-queue.csv").open("w",encoding="utf-8-sig",newline="") as f:
+ fields=["doc","id","wordhead","volume","radical","candidate_paragraph","candidate_heading2","candidate_type","preview"]
+ w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(unmatched)
 # Comment inventory is metadata-only; do not copy full comment bodies.
 with (out/"editorial-comments-inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
  w=csv.DictWriter(f,fieldnames=["comment_id","author","date","text_length","text_sha256","preview"]); w.writeheader()
@@ -93,7 +129,7 @@ with (out/"editorial-comments-anchors.csv").open("w",encoding="utf-8-sig",newlin
  w=csv.DictWriter(f,fieldnames=["paragraph_xml","comment_ids","text_preview"]); w.writeheader(); w.writerows(comments_anchors)
 # Summary and unmatched counts.
 summary={"json_entries":len(entries),"docx_paragraphs":{k:len(v) for k,v in doc_paras.items()},
- "crosswalk_rows":len(cross),"matched_entry_ids_by_doc":{k:len({x["id"] for x in cross if x["doc"]==k}) for k,_ in docs},
+ "crosswalk_rows":len(cross),"heading_rows":len(heading_rows),"unmatched_review_rows":len(unmatched),"matched_entry_ids_by_doc":{k:len({x["id"] for x in cross if x["doc"]==k}) for k,_ in docs},
  "comment_count":len(comments),"comment_anchor_paragraphs":len(comments_anchors),
  "comment_authors":dict(collections.Counter(c["author"] for c in comments)),
  "comment_anchor_ids":len({i for a in comments_anchors for i in a["comment_ids"].split(";") if i}),
