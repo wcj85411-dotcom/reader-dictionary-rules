@@ -68,12 +68,17 @@ for fp in sorted(FONT_DIR.glob("*")):
         pua={cp:name for cp,name in cmap.items() if is_pua(cp)}
         e843_name=cmap.get(0xE843)
         e843_outline=outline_summary(font,e843_name) if e843_name else None
+        target_pua=(0xF7E4,0xF582,0xF1A4,0xEE90)
+        target_pua_outlines={f"U+{cp:04X}":{"glyph_name":cmap.get(cp),
+            "outline":outline_summary(font,cmap[cp]) if cp in cmap else None}
+            for cp in target_pua}
         report={"file":fp.name,"bytes":fp.stat().st_size,
                 "glyph_count":font["maxp"].numGlyphs if "maxp" in font else None,
                 "unicode_cmap_entries":len(cmap),"pua_entries":len(pua),
                 "cmap_subtables":subtables,
                 "U+E843":e843_name,"glyph_for_U+E843":e843_name,
                 "U+E843_outline":e843_outline,
+                "target_pua_outlines":target_pua_outlines,
                 "pua_mappings":{f"U+{cp:04X}":gn for cp,gn in sorted(pua.items())}}
         font_reports.append(report)
         lines += [f"## 字体：{fp.name}","",
@@ -102,6 +107,7 @@ for name in DOCS:
     pua_chars=collections.Counter()
     replacement=[]
     e843_runs=[]
+    pua_run_context=[]
     char_count=0
     para_texts=[]
     for pidx,p in enumerate(doc.paragraphs,1):
@@ -118,6 +124,22 @@ for name in DOCS:
                 font_counts[fn]+=len(run.text)
                 if "\uE843" in run.text:
                     e843_runs.append({"paragraph":pidx,"font":fn,"text":run.text[:80]})
+                run_rpr=run._element.rPr
+                run_rfonts=run_rpr.rFonts if run_rpr is not None else None
+                run_font_attrs={k:run_rfonts.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"+k)
+                    for k in ("ascii","hAnsi","eastAsia","cs")} if run_rfonts is not None else {}
+                for ch in run.text:
+                    if is_pua(ord(ch)):
+                        style=p.style
+                        style_font=style.font.name if style is not None else None
+                        style_rpr=style._element.rPr if style is not None else None
+                        style_rfonts=style_rpr.rFonts if style_rpr is not None else None
+                        style_font_attrs={k:style_rfonts.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"+k)
+                            for k in ("ascii","hAnsi","eastAsia","cs")} if style_rfonts is not None else {}
+                        pua_run_context.append({"paragraph":pidx,"codepoint":f"U+{ord(ch):04X}",
+                            "context":txt[:180],"run_font_name":run.font.name,
+                            "run_rFonts":run_font_attrs,"paragraph_style":style.name if style else None,
+                            "style_font_name":style_font,"style_rFonts":style_font_attrs})
     table_count=len(doc.tables)
     alltext="\n".join(para_texts)
     try:
@@ -134,7 +156,8 @@ for name in DOCS:
          "tables":table_count,"sections":len(doc.sections),"characters_paragraph_text":char_count,
          "nonempty_paragraphs":sum(bool(x.strip()) for x in para_texts),
          "styles":dict(style_counts.most_common(30)),"run_font_character_counts":dict(font_counts.most_common(30)),
-         "pua_counts":dict(pua_chars),"U+FFFD_paragraphs":replacement[:100],
+         "pua_counts":dict(pua_chars),"pua_run_context":pua_run_context,
+         "U+FFFD_paragraphs":replacement[:100],
          "U+E843_runs":e843_runs[:100],"embedded_media_files":len(media),
          "comments_parts":len(comments),"footnotes_parts":len(footnotes),"endnotes_parts":len(endnotes),
          "tracked_change_tags":tracked}
