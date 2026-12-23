@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "shuowen/tools/inspect_fonts_docx.py"\n      - "shuowen/tools/inspect_docx_semantics.py"
+      - "shuowen/tools/inspect_fonts_docx.py"
+      - "shuowen/tools/inspect_docx_semantics.py"
       - ".github/workflows/shuowen-font-docx.yml"
 
 permissions:
@@ -19,14 +20,18 @@ jobs:
       - name: Fetch public upstream source files
         run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
       - name: Install inspection dependencies
-        run: python -m pip install --disable-pip-version-check fonttools python-docx
+        run: python -m pip install --disable-pip-version-check fonttools python-docx lxml
       - name: Inspect fonts and Word structure (read-only)
         run: python shuowen/tools/inspect_fonts_docx.py /tmp/upstream-shuowen shuowen/audit/font-docx-inspection.md
-      - name: Inspect DOCX semantic structure (read-only)\n        run: python shuowen/tools/inspect_docx_semantics.py /tmp/upstream-shuowen shuowen/audit/docx-semantic-review.md\n      - name: Upload inspection reports
+      - name: Inspect DOCX semantic structure (read-only)
+        run: python shuowen/tools/inspect_docx_semantics.py /tmp/upstream-shuowen shuowen/audit/docx-semantic-review.md
+      - name: Upload inspection reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shuowen-font-docx-inspection
           path: |
             shuowen/audit/font-docx-inspection.md
-            shuowen/audit/font-docx-inspection.json\n            shuowen/audit/docx-semantic-review.md\n            shuowen/audit/docx-semantic-review.json
+            shuowen/audit/font-docx-inspection.json
+            shuowen/audit/docx-semantic-review.md
+            shuowen/audit/docx-semantic-review.json
