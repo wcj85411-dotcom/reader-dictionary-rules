@@ -1,50 +1,58 @@
-# All-XML media relationship audit — run 1
+# 全部 XML 媒体关系审计（run 1）
 
-## Scope and status
+- 工作流运行：[51306180845](https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51306180845)
+- artifact：`shuowen-image-paragraph-crosswalk`（ID `17650469799`）
 
-This report records the exact 15 media files left unreferenced after the existing body-image and non-body a:blip scan. An expanded audit script has been added at shuowen/tools/audit_all_xml_media_relationships.py and wired into .github/workflows/shuowen-image-crosswalk.yml. The expanded workflow has not yet produced a verified run artifact, so the 15 files remain provisionally unreferenced, not confirmed orphaned.
+## 总体结果
 
-## Exact inventory from the previous crosswalk artifact
+| 项目 | 数量 |
+|---|---:|
+| XML 媒体关系引用 | 12,231 |
+| 媒体文件 | 12,004 |
+| 至少有一处 XML 关系引用的媒体文件 | 12,004 |
+| 未找到 XML 关系引用的媒体文件 | **0** |
 
-| Version | SVG files | WDP files | Total |
-|---|---:|---:|---:|
-| Editable | 7 | 1 | 8 |
-| Notes | 6 | 1 | 7 |
-| Total | 13 | 2 | 15 |
+元素/属性统计：`blip@embed` 12,214；`svgBlip@embed` 15；`imgLayer@embed` 2。
 
-### Editable package
+本轮扫描覆盖三份 DOCX 的全部 XML 部件及关系目标，不再局限于主文档、脚注和批注。此前 15 个未定位媒体文件全部找到引用，因此不能再归类为“未引用遗留媒体”。
 
-| Media path | SHA-256 |
-|---|---|
-| word/media/image51.svg | 7b846f028f9e9d0f5c63fb454ea81805305653931115b85ce7680687fb62bc83 |
-| word/media/image98.svg | ebf41743054dc006ddb24474b20bb220e429ccb2cd7ea8cf96cafe553b8d6768 |
-| word/media/image181.svg | 5a378ecf4d25587ae9475cbd5d9ccad40e607dc22cedb1a3810dd01e5f7ef4db |
-| word/media/image242.svg | 9800c2418aa3b9f9dba39cecafa852875ff718d67ffe8507aba19cf1c86a0abc |
-| word/media/image244.svg | 5002a2d7e90439ad462ab066074d964fa228b5afd6374a0ddffe51796ccdc4b2 |
-| word/media/image249.svg | 4cec67142a1f7c02e75f85e3a08d18d6ff47108156ef79314c8257afd55c2fd6 |
-| word/media/image273.svg | 15602e58a07c606b9dd64ef6a9bc010e073905e50d2a43491095dfe3cb50782b |
-| word/media/hdphoto1.wdp | 8182fd9f18d263c9623897e8775d7949f88e814030402cf60a8dabdc6e0dab10 |
+## 此前 15 个未定位文件的重新定位
 
-### Notes package
+### 可编辑版（8 个）
 
-| Media path | SHA-256 |
-|---|---|
-| word/media/image50.svg | 7b846f028f9e9d0f5c63fb454ea81805305653931115b85ce7680687fb62bc83 |
-| word/media/image100.svg | ebf41743054dc006ddb24474b20bb220e429ccb2cd7ea8cf96cafe553b8d6768 |
-| word/media/image185.svg | 5a378ecf4d25587ae9475cbd5d9ccad40e607dc22cedb1a3810dd01e5f7ef4db |
-| word/media/image245.svg | 9800c2418aa3b9f9dba39cecafa852875ff718d67ffe8507aba19cf1c86a0abc |
-| word/media/image247.svg | 5002a2d7e90439ad462ab066074d964fa228b5afd6374a0ddffe51796ccdc4b2 |
-| word/media/image277.svg | 15602e58a07c606b9dd64ef6a9bc010e073905e50d2a43491095dfe3cb50782b |
-| word/media/hdphoto1.wdp | 0965f1765f9d55a9d36cf7a9432edbc80b73a00474cb7c0247fd195840d0ada7 |
+| 媒体文件 | XML 部件 | 元素/属性 | 上下文 |
+|---|---|---|---|
+| image51.svg | word/document.xml | svgBlip@embed | 璿条 |
+| image98.svg | word/document.xml | svgBlip@embed | 毒条 |
+| image181.svg | word/document.xml | svgBlip@embed | 蕛条 |
+| image242.svg | word/footnotes.xml | svgBlip@embed | 脚注文字“本作‘葱作’，今正。” |
+| image244.svg | word/document.xml | svgBlip@embed | 莎条 |
+| image249.svg | word/document.xml | svgBlip@embed | 菉条 |
+| image273.svg | word/document.xml | svgBlip@embed | 㸬条（两次引用） |
+| hdphoto1.wdp | word/document.xml | imgLayer@embed | 沇条 |
 
-## Evidence and interpretation
+### 笔记版（7 个）
 
-- Six SVG byte hashes match exactly between the editable and notes packages; one SVG exists only in the editable package.
-- The WDP files have different hashes and must be treated as distinct resources.
-- The prior scan searched DrawingML a:blip references in the main document and non-body XML parts. It did not exhaustively inspect every relationship-bearing XML attribute.
-- The 15 files are therefore not yet confirmed orphaned. The expanded audit scans r:id, r:embed, and r:link attributes across all XML parts, including main document, VML, text boxes and AlternateContent.
-- No source media is deleted. Until the expanded audit returns, these resources are excluded from any EPUB build decision.
+| 媒体文件 | XML 部件 | 元素/属性 | 上下文 |
+|---|---|---|---|
+| image50.svg | word/document.xml | svgBlip@embed | 璿条 |
+| image100.svg | word/document.xml | svgBlip@embed | 毒条 |
+| image185.svg | word/document.xml | svgBlip@embed | 蕛条 |
+| image245.svg | word/footnotes.xml | svgBlip@embed | 脚注文字“本作‘葱作’，今依许笺正。” |
+| image247.svg | word/document.xml | svgBlip@embed | 莎条 |
+| image277.svg | word/document.xml | svgBlip@embed | 㸬条（两次引用） |
+| hdphoto1.wdp | word/document.xml | imgLayer@embed | 弑条 |
 
-## Next action
+## 跨版本关系
 
-Run the expanded workflow, inspect its CSV/JSON output for all 15 paths, then classify any still-unreferenced assets by format and visual content. Only after that should the PUA glyph evidence chain continue.
+此前识别出的六组 SVG 跨版本 SHA-256 完全相同，分别对应璿、毒、蕛、脚注、莎、㸬附近的媒体资源。可编辑版另有一张独有 SVG。两版的 `hdphoto1.wdp` 哈希不同，分别被各自正文 XML 引用。
+
+相同哈希只能证明文件字节相同；不能单凭哈希断定图片在两个版本中的语义角色完全一致。表中上下文来自 XML 关系引用所在段落或部件。
+
+## 结论与边界
+
+1. 先前“15 个媒体文件未定位”的结论已被本轮全 XML 扫描推翻：15 个全部有引用。
+2. 本轮没有发现任何完全未被 XML 关系引用的媒体文件（0/12,004）。
+3. 这不等于已经识读所有图片，也不等于完成图片与字头的学术校勘；本轮只确认引用关系及所在 XML 部件/上下文。
+4. SVG 与 WDP 等资源不得因先前未匹配主文档段落而删除。后续制作 EPUB 时，应按实际引用关系决定保留、转换或记录格式兼容性。
+5. 本轮依据成功完成的 GitHub Actions artifact 及其 CSV/JSON；未修改上游 DOCX，也未把第三方字体或整本 Word 资料复制进仓库。
