@@ -18,10 +18,13 @@ for label,filename,glyph,cp in jobs:
         manifest.append({"font":filename,"glyph":glyph,"codepoint":cp,"error":"font file missing"});continue
     font=TTFont(str(path)); order=font.getGlyphOrder()
     if glyph not in order:
-        manifest.append({"font":filename,"glyph":glyph,"codepoint":cp,"error":"glyph missing"});continue
-    glyf=font["glyf"]; g=glyf[glyph]; x0,y0,x1,y1=g.xMin,g.yMin,g.xMax,g.yMax
+        manifest.append({"font":filename,"glyph":glyph,"codepoint":cp,"error":"glyph missing"});font.close();continue
+    glyf=font["glyf"]; g=glyf[glyph]
+    # Composite glyphs may not carry cached bounds until recalculated.
+    if not hasattr(g,"xMin") or g.xMin is None:
+        g.recalcBounds(glyf)
+    x0,y0,x1,y1=g.xMin,g.yMin,g.xMax,g.yMax
     pen=SVGPathPen(font.getGlyphSet());font.getGlyphSet()[glyph].draw(pen)
-    asc=font["hhea"].ascent; desc=font["hhea"].descent
     width=max(1,x1-x0);height=max(1,y1-y0);pad=max(width,height)*0.12
     vb=f"{x0-pad} {-y1-pad} {width+2*pad} {height+2*pad}"
     svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="{vb}"><rect x="{x0-pad}" y="{-y1-pad}" width="{width+2*pad}" height="{height+2*pad}" fill="white"/><path d="{pen.getCommands()}" transform="scale(1,-1)" fill="black" fill-rule="evenodd"/></svg>'''
