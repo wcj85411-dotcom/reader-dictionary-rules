@@ -35,6 +35,10 @@ jobs:
               rows=list(csv.DictReader(f))
           assert len(rows)==s['strict_editable_unmatched']
           assert len({r['json_id'] for r in rows})==len(rows)
+          assert (p/'source-extraction-ooxml-candidates.csv').is_file()
+          assert (p/'source-extraction-ooxml-part-inventory.csv').is_file()
+          assert s['ooxml_parts_scanned'] > 0, s
+          assert s['ooxml_parts_with_parse_errors'] == 0, s
           print(json.dumps(s,ensure_ascii=False,indent=2))
           PY
       - name: Upload recovery audit
