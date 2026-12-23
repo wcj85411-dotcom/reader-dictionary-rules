@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "shuowen/tools/render_pua_glyphs.py"
+      - "shuowen/tools/inspect_pua_run_order.py"
       - ".github/workflows/shuowen-pua-glyph-render.yml"
 permissions:
   contents: read
@@ -16,11 +17,11 @@ jobs:
       - name: Fetch public upstream source files
         run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
       - name: Install fontTools
-        run: python -m pip install --disable-pip-version-check fonttools
+        run: python -m pip install --disable-pip-version-check fonttools lxml
       - name: Render PUA glyph outlines to SVG
         run: python shuowen/tools/render_pua_glyphs.py /tmp/upstream-shuowen /tmp/shuowen-pua-glyphs
-      - name: Upload private inspection artifact
+      - name: Inspect PUA and inline image run order\n        run: python shuowen/tools/inspect_pua_run_order.py /tmp/upstream-shuowen /tmp/shuowen-pua-run-order\n      - name: Upload private inspection artifact
         uses: actions/upload-artifact@v4
         with:
           name: shuowen-pua-glyph-outlines
-          path: /tmp/shuowen-pua-glyphs/
+          path: |\n            /tmp/shuowen-pua-glyphs/\n            /tmp/shuowen-pua-run-order/
