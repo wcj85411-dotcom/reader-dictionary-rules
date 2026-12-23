@@ -8,6 +8,9 @@ on:
       - ".github/workflows/shuowen-source-recovery.yml"
 permissions:
   contents: read
+concurrency:
+  group: shuowen-source-recovery-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   recovery:
     runs-on: ubuntu-latest
