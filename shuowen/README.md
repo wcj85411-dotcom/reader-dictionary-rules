@@ -95,3 +95,8 @@ README 将其描述为“说文段注WORD版（LTSC）”，并明确提醒谨�
 - 图片替代文字极少；部分媒体为 SVG/WDP，后续不可直接丢弃。
 - 修订标记的两种统计口径尚未对齐，不能据语义脚本的 0 条文本修订记录断言没有修订。
 - 详细补充结果见 [audit/docx-semantic-review-findings.md](audit/docx-semantic-review-findings.md)。
+
+
+### Word 修订标记统计最终更正（run 8，2026-12-23）
+
+第 8 轮精确 XML 标签名扫描已确认：此前段注自改白文本的 8 次、笔记版的 15 次“修订标记”均为误计，实际元素是 Word 域指令 `w:instrText`，被旧脚本的 `<w:ins` 字符串前缀搜索误算。三份 DOCX 已检查的正文 XML 均未检出标准修订元素，修订文本记录为 0。笔记版的 1,128 组批注锚点仍然存在，但它们是批注，不是修订。详见 [修订标记误计来源最终确认](audit/docx-semantic-review-findings.md#11-修订标记误计来源最终确认run-8)。
