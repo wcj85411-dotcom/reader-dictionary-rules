@@ -6,6 +6,7 @@ on:
     paths:
       - "shuowen/tools/map_docx_images.py"
       - "shuowen/tools/scan_nonbody_images.py"
+      - "shuowen/tools/extract_pua_context_media.py"
       - ".github/workflows/shuowen-image-crosswalk.yml"
 
 permissions:
@@ -24,6 +25,8 @@ jobs:
         run: python shuowen/tools/map_docx_images.py /tmp/upstream-shuowen /tmp/shuowen-image-crosswalk
       - name: Scan non-body Word XML image references
         run: python shuowen/tools/scan_nonbody_images.py /tmp/upstream-shuowen /tmp/shuowen-image-crosswalk
+      - name: Extract images embedded in PUA paragraphs
+        run: python shuowen/tools/extract_pua_context_media.py /tmp/upstream-shuowen /tmp/shuowen-image-crosswalk/pua-media
       - name: Upload crosswalk
         uses: actions/upload-artifact@v4
         with:
