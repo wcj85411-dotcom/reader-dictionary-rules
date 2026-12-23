@@ -66,13 +66,17 @@ for label,filename in docs:
  parsed[label]=rows
 # Reproduce strict editable exact-radical prefix lookup, then search all headings and all versions.
 queue=[];candidates=[];relcounts=collections.Counter()
+firstchar={lb:collections.defaultdict(list) for lb,_ in docs}
+for lb,rows in parsed.items():
+ for p in rows:
+  if p["tn"]:firstchar[lb][p["tn"][0]].append(p)
 for e in entries:
  h,r=norm(e["head"]),norm(e["rad"])
- strict=[p for p in parsed["editable"] if p["hn"]==r and p["tn"].startswith(h)]
+ strict=[p for p in firstchar["editable"].get(h[:1],[]) if p["hn"]==r and p["tn"].startswith(h)]
  if strict:continue
  found=[]
  for label,_ in docs:
-  for p in parsed[label]:
+  for p in firstchar[label].get(h[:1],[]):
    if not p["tn"].startswith(h):continue
    a=next((x for x in by_alias.get(r,[]) if norm(x["word_heading"])==p["hn"]),None)
    relation="same_radical" if p["hn"]==r else "alias_candidate" if a else "different_heading_unclassified"
