@@ -3,7 +3,7 @@
 import csv, hashlib, io, json, random, sys, zipfile
 from collections import defaultdict, Counter
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 root, out = Path(sys.argv[1]), Path(sys.argv[2])
 docs = [
