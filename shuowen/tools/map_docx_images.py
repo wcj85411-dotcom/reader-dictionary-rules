@@ -44,7 +44,6 @@ def run_doc(root,label,filename,outrows,media):
     h1=text; h2=""
    elif sty=="Heading2": h2=text
    ids=child.xpath(".//a:blip/@r:embed",namespaces=NS)
-   ids += child.xpath(".//{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr/../a:blip/@r:embed",namespaces=NS)
    seen=set()
    for rid in ids:
     if rid in seen: continue
