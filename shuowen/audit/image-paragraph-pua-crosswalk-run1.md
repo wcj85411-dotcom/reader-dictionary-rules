@@ -103,3 +103,25 @@
 https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51297925261
 
 新增脚本：scan_nonbody_images.py
+
+
+## 8. PUA 段落内图片提取（run 3）
+
+进一步从含 PUA 的正文段落中直接提取嵌入图片：
+- 可编辑版「巨」条（第 3,629 段，U+F7E4）同段有 **2 张**图片；
+- 「帶」第 5,819 段（U+F582）同段无图片；
+- 「撲」第 9,368 段（U+F1A4）同段无图片；
+- 「輮」第 10,994 段（U+EE90）同段无图片。
+
+两张「巨」条图片已随本轮临时 artifact 导出，可用于后续和字体字形轮廓比较。它们与 PUA 出现在同一段落，建立了“字头段落—PUA—图片资源”的位置关联；但仅凭同段关系，尚不能断言其中哪一张就是 U+F7E4 的确切字形，也不能据此给 PUA 定字。
+
+字体 cmap 的既有结果补充：
+- 在已检查的四款字体中，U+F7E4、U+F582、U+F1A4 均未发现 Unicode cmap 映射；
+- U+EE90 仅在「北师大说文小篆_mac」字体中找到映射，glyph 名为 uniEE90；
+- 其余已检查字体未见 U+EE90 映射。
+- glyph 名 uniEE90 只是字体内部命名，不能据此识读字形。需要继续提取其轮廓并与图片/版本资料比对。
+
+本轮工作流：
+https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51298304613
+
+新增脚本：extract_pua_context_media.py
