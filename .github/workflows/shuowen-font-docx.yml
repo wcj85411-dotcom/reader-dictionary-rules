@@ -22,6 +22,7 @@ jobs:
         run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
       - name: Install inspection dependencies
         run: python -m pip install --disable-pip-version-check fonttools python-docx lxml pillow
+      # Includes PUA run-level font attributes and glyph-outline summaries for the four observed private-use characters.
       - name: Inspect fonts and Word structure (read-only)
         run: python shuowen/tools/inspect_fonts_docx.py /tmp/upstream-shuowen shuowen/audit/font-docx-inspection.md
       - name: Inspect DOCX semantic structure (read-only)
