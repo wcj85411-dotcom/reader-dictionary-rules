@@ -1,0 +1,28 @@
+name: Shuowen version-unique media sampling
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/sample_unique_media.py"
+      - ".github/workflows/shuowen-unique-media-sample.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public upstream DOCX sources
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install image dependency
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Sample version-unique media
+        run: python shuowen/tools/sample_unique_media.py /tmp/upstream-shuowen /tmp/shuowen-unique-media
+      - name: Upload temporary review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-version-unique-media-sample
+          path: /tmp/shuowen-unique-media/
