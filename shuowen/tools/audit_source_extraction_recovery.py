@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recover strict radical misses across three DOCX versions; export metadata, not source prose."""
-import collections,csv,hashlib,json,re,sys
+import collections,csv,hashlib,json,re,sys,zipfile
+from lxml import etree
 from pathlib import Path
 from docx import Document
 up,out,alias_path=Path(sys.argv[1]),Path(sys.argv[2]),Path(sys.argv[3])
@@ -12,6 +13,7 @@ def norm(s):
  s=re.sub(r"[\s\u3000·•．。:：、（）()\[\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
  return s.replace("部","")
 def sha(s):return hashlib.sha256(s.encode("utf-8")).hexdigest()
+assert norm("一 部")=="一" and norm("一\\t部")=="一" and norm("𠄞\\t部")=="𠄞"
 def pua(s):return sorted({f"U+{ord(c):04X}" for c in s if any(a<=ord(c)<=b for a,b in ranges)})
 def chain(st):
  seen=set()
@@ -81,7 +83,7 @@ def prefix_hits(label,prefix):
 for e in entries:
  h,r=norm(e["head"]),norm(e["rad"])
  if not h:continue
- strict=any((p["hn"]==r or p["hn"].startswith(r) or r in p["hn"]) and not p["style"].startswith("Heading") for p in prefix_hits("editable",h))
+ strict=bool(r) and any((p["hn"]==r or p["hn"].startswith(r) or r in p["hn"]) and not p["style"].startswith("Heading") for p in prefix_hits("editable",h))
  if strict:continue
  found=[]
  for label,_ in docs:
@@ -100,6 +102,46 @@ write_csv(out/"source-extraction-candidates.csv",candidates)
 write_csv(out/"word-heading-inventory.csv",heading_rows,["doc","paragraph","heading","style"])
 summary={"json_entries":len(entries),"strict_editable_matched":len(entries)-len(queue),"strict_editable_unmatched":len(queue),"recovery_queue_rows":len(queue),"candidate_rows":len(candidates),"candidate_relation_counts":dict(relcounts),"candidate_versions":{lb:sum(x["doc_version"]==lb for x in candidates) for lb,_ in docs},"unmatched_without_any_candidate":sum(x["candidate_count"]==0 for x in queue),"limitations":["Paragraph-level python-docx extraction does not fully expose text boxes or drawing-only glyphs.","Formatting inheritance resolves direct and style-chain color/bold; theme transforms/document defaults require OOXML review.","Red/bold is a retrieval signal, not a textual authority judgment.","Aliases are provisional retrieval mappings and never overwrite source values."]}
 (out/"source-extraction-recovery-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+# Deep OOXML pass: includes nested table/text-box paragraphs and non-body XML parts.
+ooxml_candidates=[];part_inventory=[]
+WNS={"w":"http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+RNS={"r":"http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
+for label,filename in docs:
+ fp=up/filename
+ with zipfile.ZipFile(fp) as zf:
+  for part in sorted(n for n in zf.namelist() if n.endswith(".xml") and (n.startswith("word/") or n=="word/document.xml")):
+   try:root=etree.fromstring(zf.read(part))
+   except Exception as ex:
+    part_inventory.append({"doc_version":label,"part":part,"paragraphs":0,"textbox_paragraphs":0,"table_paragraphs":0,"pua_chars":0,"parse_error":str(ex)})
+    continue
+   ps=root.xpath(".//w:p",namespaces=WNS);tb_count=table_count=pua_count=0
+   for ix,p in enumerate(ps,1):
+    txt="".join(p.xpath(".//w:t/text()",namespaces=WNS))
+    if not txt:continue
+    in_tb=bool(p.xpath("ancestor::w:txbxContent",namespaces=WNS))
+    in_table=bool(p.xpath("ancestor::w:tbl",namespaces=WNS))
+    tb_count+=int(in_tb);table_count+=int(in_table)
+    puas=pua(txt);pua_count+=sum(len(x) for x in pua(txt))
+    drawings=len(p.xpath(".//w:drawing",namespaces=WNS))+len(p.xpath(".//w:pict",namespaces=WNS))
+    objects=len(p.xpath(".//w:object",namespaces=WNS))
+    embeds=p.xpath(".//a:blip/@r:embed",namespaces={"a":"http://schemas.openxmlformats.org/drawingml/2006/main",**RNS})
+    for e in entries:
+     h=norm(e["head"])
+     if not h or not norm(txt).startswith(h):continue
+     r=norm(e["rad"])
+     if any(q["json_id"]==e["id"] and q["doc_version"]==label and norm(q["word_heading"])=="" for q in []):continue
+     ooxml_candidates.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"part":part,"paragraph_index":ix,"paragraph_text":txt,"is_textbox":in_tb,"is_table":in_table,"drawing_count":drawings,"object_count":objects,"embedded_image_relationships":";".join(embeds),"has_pua":bool(puas),"pua_codepoints":";".join(puas),"paragraph_sha256":sha(txt),"evidence":"raw OOXML w:p text; includes nested paragraphs and non-body parts","conclusion":"ooxml_candidate_needs_review"})
+   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_chars":pua_count,"parse_error":""})
+write_csv(out/"source-extraction-ooxml-candidates.csv",ooxml_candidates)
+write_csv(out/"source-extraction-ooxml-part-inventory.csv",part_inventory)
+summary["ooxml_paragraph_candidates"]=len(ooxml_candidates)
+summary["ooxml_textbox_candidates"]=sum(bool(x["is_textbox"]) for x in ooxml_candidates)
+summary["ooxml_table_candidates"]=sum(bool(x["is_table"]) for x in ooxml_candidates)
+summary["ooxml_candidates_with_pua"]=sum(bool(x["has_pua"]) for x in ooxml_candidates)
+summary["ooxml_parts_scanned"]=len(part_inventory)
+summary["ooxml_parts_with_parse_errors"]=sum(bool(x["parse_error"]) for x in part_inventory)
+(out/"source-extraction-recovery-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+
 report=["# 原文提取恢复审计（跨版本、跨标题）","",*[f"- {k}: {v}" for k,v in summary.items()],"","## 输出文件","- source-extraction-recovery-queue.csv：严格未匹配 JSON 记录，一条一行。","- source-extraction-candidates.csv：所有候选段落及格式、图片、PUA、哈希证据。","- word-heading-inventory.csv：三版部首标题清单。","- source-extraction-recovery-summary.json：机器统计。",""]
 (out/"source-extraction-recovery-report.md").write_text("\n".join(report),encoding="utf-8")
 print(json.dumps(summary,ensure_ascii=False))
