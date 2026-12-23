@@ -1,0 +1,26 @@
+name: Shuowen whole-package PUA scan
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/scan_docx_pua_all_xml.py"
+      - ".github/workflows/shuowen-pua-full-scan.yml"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit project
+        uses: actions/checkout@v4
+      - name: Fetch public upstream source files
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install XML dependency
+        run: python -m pip install --disable-pip-version-check lxml
+      - name: Scan all DOCX XML parts for PUA and replacement characters
+        run: python shuowen/tools/scan_docx_pua_all_xml.py /tmp/upstream-shuowen /tmp/shuowen-pua-audit
+      - name: Upload full-scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-pua-full-scan
+          path: /tmp/shuowen-pua-audit/
