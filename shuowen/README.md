@@ -57,6 +57,15 @@
 - [三份 Word 媒体跨版本 crosswalk](audit/media-crosswalk-run9.md)
 - [共同媒体视觉抽样第一步结果](audit/media-visual-sampling-run1.md)
 
+## 正文与编辑层分离（已建立第一版）
+
+- 完成三份 DOCX 的段落/run 级清单：可编辑版 11,419 段、段注自改白文本 11,086 段、笔记版 11,454 段；每版均识别出 2 个卷标题、532 个部首标题。
+- 上游 README 对 Word 颜色有明确说明：朱红粗体为说文原文，绿字为切音，红字为系联文字，蓝色斜体为引文；颜色只作为辅助核验线索，不单独决定文本归属。
+- 关键结构发现：上游 JSON 的 `duan_notes[].explanation` 与 `duan_notes[].note` 本来就是分开的字段。已建立 [编辑层分离规则](EDITORIAL-LAYER-POLICY.md) 和 [结构化分层生成脚本](tools/build_structured_layers.py)。
+- 全量生成验证：9,833 条记录、9,833 个唯一 ID、重复 0、缺失字头 0；9,355 条有段注分段，段注分段 22,898；478 条无段注记录；异体记录 1,253。另保留 variants、xuan_note、kai_note 和原始合并释文追溯字段。
+- 结构化构建工作流：[Run 51338567929](https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51338567929)。验证清单及 JSONL 数据作为 Actions artifact 保存；不把整理者 Word 笔记混入正文/段注数据层。
+- 当前仍未完成：Word 整理者按语与批注的独立附录层、图片与字形资源许可核验、四个 PUA 的最终释读、逐卷校勘及 EPUB 3 制作。
+
 ## 当前阶段与下一步
 
 第一阶段审计尚未关闭，**尚未生成 EPUB**。按既定顺序推进：
