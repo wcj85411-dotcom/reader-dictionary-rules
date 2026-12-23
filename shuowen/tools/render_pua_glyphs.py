@@ -28,8 +28,9 @@ for label,filename,glyph,cp in jobs:
         font.close();continue
     x0,y0,x1,y1=bounds.bounds
     width=max(1,x1-x0);height=max(1,y1-y0);pad=max(width,height)*0.12
-    vb=f"{x0-pad} {-y1-pad} {width+2*pad} {height+2*pad}"
-    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="{vb}"><rect x="{x0-pad}" y="{-y1-pad}" width="{width+2*pad}" height="{height+2*pad}" fill="white"/><path d="{pen.getCommands()}" transform="scale(1,-1)" fill="black" fill-rule="evenodd"/></svg>'''
+    vb=f"0 0 {width+2*pad} {height+2*pad}"
+    transform=f"translate({pad-x0} {y1+pad}) scale(1,-1)"
+    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="{vb}"><rect x="0" y="0" width="{width+2*pad}" height="{height+2*pad}" fill="white"/><path d="{pen.getCommands()}" transform="{transform}" fill="black" fill-rule="evenodd"/></svg>'''
     dest=OUT/f"{cp[2:]}-{glyph}.svg";dest.write_text(svg,encoding="utf-8")
     manifest.append({"font":filename,"glyph":glyph,"codepoint":cp,"svg":dest.name,"bbox":[x0,y0,x1,y1],"unitsPerEm":font["head"].unitsPerEm,"glyph_index":order.index(glyph),"outline_commands":len(pen.getCommands())})
     font.close()
