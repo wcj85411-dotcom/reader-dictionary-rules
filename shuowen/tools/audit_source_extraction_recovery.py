@@ -13,7 +13,7 @@ def norm(s):
  s=re.sub(r"[\s\u3000·•．。:：、（）()\[\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
  return s.replace("部","")
 def sha(s):return hashlib.sha256(s.encode("utf-8")).hexdigest()
-assert norm("一 部")=="一" and norm("一\\t部")=="一" and norm("𠄞\\t部")=="𠄞"
+assert norm("一 部")=="一" and norm("一\t部")=="一" and norm("𠄞\t部")=="𠄞"
 def pua(s):return sorted({f"U+{ord(c):04X}" for c in s if any(a<=ord(c)<=b for a,b in ranges)})
 def chain(st):
  seen=set()
