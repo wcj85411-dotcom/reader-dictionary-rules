@@ -1,0 +1,26 @@
+name: Shuowen DOCX font inheritance audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/audit_docx_font_inheritance.py"
+      - ".github/workflows/shuowen-font-inheritance.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit project
+        uses: actions/checkout@v4
+      - name: Fetch public upstream source files
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install inspection dependencies
+        run: python -m pip install --disable-pip-version-check fonttools lxml
+      - name: Inspect font inheritance, embedded fonts, and all cmap subtables
+        run: python shuowen/tools/audit_docx_font_inheritance.py /tmp/upstream-shuowen /tmp/shuowen-font-inheritance
+      - name: Upload font inheritance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-font-inheritance-audit
+          path: /tmp/shuowen-font-inheritance/
