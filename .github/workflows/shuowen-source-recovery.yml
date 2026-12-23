@@ -22,7 +22,8 @@ jobs:
       - name: Validate outputs
         run: |
           python - <<'PY'
-          import csv,json,pathlib
+          import csv,json,pathlib,sys
+          csv.field_size_limit(sys.maxsize)
           p=pathlib.Path('shuowen/source-extraction-recovery')
           s=json.loads((p/'source-extraction-recovery-summary.json').read_text())
           assert s['json_entries']==9833, s
