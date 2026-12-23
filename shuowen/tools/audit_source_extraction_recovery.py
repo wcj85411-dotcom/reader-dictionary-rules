@@ -53,15 +53,16 @@ for label,filename in docs:
   if h2 and t.strip():
    heading=t.strip();heading_rows.append({"doc":label,"paragraph":i,"heading":heading,"style":style});continue
   if not t.strip():continue
-  colors=collections.Counter();formats=collections.Counter();boldchars=0
+  colors=collections.Counter();formats=collections.Counter();boldchars=0;marked=[]
   for r in p.runs:
    if not r.text:continue
    c,b,cs,bs=evidence(r,p)
    if c:colors[c]+=len(r.text)
    if b is True:boldchars+=len(r.text)
+   if c=="660000" and b is True:marked.append(r.text)
    formats[(cs or "none",bs or "none")]+=len(r.text)
   xml=p._p;draw=len(xml.xpath(".//w:drawing"))+len(xml.xpath(".//w:pict"));obj=len(xml.xpath(".//w:object"))
-  rows.append({"para":i,"heading":heading,"hn":norm(heading),"text":t,"tn":norm(t),"colors":colors,"formats":formats,"bold":boldchars,"draw":draw,"obj":obj,"pua":pua(t)})
+  rows.append({"para":i,"heading":heading,"hn":norm(heading),"text":t,"tn":norm(t),"colors":colors,"formats":formats,"bold":boldchars,"marked":"".join(marked),"draw":draw,"obj":obj,"pua":pua(t)})
  parsed[label]=rows
 # Reproduce strict editable exact-radical prefix lookup, then search all headings and all versions.
 queue=[];candidates=[];relcounts=collections.Counter()
@@ -75,7 +76,7 @@ for e in entries:
    if not p["tn"].startswith(h):continue
    a=next((x for x in by_alias.get(r,[]) if norm(x["word_heading"])==p["hn"]),None)
    relation="same_radical" if p["hn"]==r else "alias_candidate" if a else "different_heading_unclassified"
-   marked="".join(run.text for run in Document(str(up/next(fn for lb,fn in docs if lb==label))).paragraphs[p["para"]-1].runs if run.text and rgb(run.font)=="660000" and run.bold is True)
+   marked=p["marked"]
    item={"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"word_heading":p["heading"],"word_paragraph":p["para"],"relation":relation,"alias_type":a.get("alias_type","") if a else "","alias_review_status":a.get("review_status","") if a else "","color_counts":json.dumps(dict(p["colors"]),ensure_ascii=False),"bold_char_count":p["bold"],"format_inheritance_sources":";".join(f"{k[0]}|{k[1]}:{v}" for k,v in p["formats"].most_common(8)),"has_image":bool(p["draw"] or p["obj"]),"drawing_count":p["draw"],"object_count":p["obj"],"has_pua":bool(p["pua"]),"pua_codepoints":";".join(p["pua"]),"paragraph_chars":len(p["text"]),"paragraph_sha256":sha(p["text"]),"marked_text_chars":len(marked),"marked_text_sha256":sha(marked),"evidence":"paragraph prefix hit; heading context and formatting metadata retained","conclusion":"candidate_needs_review","next_action":"compare text, raw OOXML and facsimile"}
    candidates.append(item);found.append(item);relcounts[relation]+=1
  queue.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"strict_editable_candidate_found":False,"candidate_count":len(found),"candidate_versions":";".join(sorted({x["doc_version"] for x in found})),"candidate_relations":";".join(sorted({x["relation"] for x in found})),"candidate_details":json.dumps(found,ensure_ascii=False),"current_conclusion":"unmatched_by_strict_rule" if not found else "cross_heading_or_other_version_candidates_found","next_action":"inspect XML/image/PUA" if not found else "compare all candidates and verify heading relation"})
