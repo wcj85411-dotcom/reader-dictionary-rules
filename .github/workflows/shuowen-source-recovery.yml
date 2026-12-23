@@ -1,0 +1,40 @@
+name: Shuowen source extraction recovery audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/audit_source_extraction_recovery.py"
+      - "shuowen/data/radical-aliases.json"
+      - ".github/workflows/shuowen-source-recovery.yml"
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch upstream source files
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check python-docx
+      - name: Run cross-version recovery audit
+        run: python shuowen/tools/audit_source_extraction_recovery.py /tmp/upstream-shuowen shuowen/source-extraction-recovery shuowen/data/radical-aliases.json
+      - name: Validate outputs
+        run: |
+          python - <<'PY'
+          import csv,json,pathlib
+          p=pathlib.Path('shuowen/source-extraction-recovery')
+          s=json.loads((p/'source-extraction-recovery-summary.json').read_text())
+          assert s['json_entries']==9833, s
+          assert s['strict_editable_unmatched']==s['recovery_queue_rows'], s
+          with (p/'source-extraction-recovery-queue.csv').open(encoding='utf-8-sig') as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==s['strict_editable_unmatched']
+          assert len({r['json_id'] for r in rows})==len(rows)
+          print(json.dumps(s,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload recovery audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-source-extraction-recovery
+          path: shuowen/source-extraction-recovery/
