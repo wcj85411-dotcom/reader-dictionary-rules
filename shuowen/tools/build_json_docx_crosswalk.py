@@ -68,11 +68,12 @@ for label,rows in doc_paras.items():
   selected=[]
   for hk,ps in buckets.items():
    if rad and (hk==rad or hk.startswith(rad) or rad in hk): selected.extend(ps)
-  if not selected: selected=rows
+  # Never fall back to the whole document: an absent radical heading is an unmatched case.
   for p in selected:
    textn=p["text_norm"]
-   if head and head in textn:
-    # score exact wordhead hit; explanation fragment overlap is an additional signal, not proof.
+   # Require the entry headword at the beginning of a non-heading paragraph.
+   # Incidental occurrences elsewhere in commentary are not alignment evidence.
+   if head and not p["style"].startswith("Heading") and textn.startswith(head):
     exp=norm(e["explanation"])
     exp_hit=bool(exp and len(exp)>=8 and exp[:min(24,len(exp))] in textn)
     candidates.append((p,exp_hit))
@@ -96,7 +97,7 @@ summary={"json_entries":len(entries),"docx_paragraphs":{k:len(v) for k,v in doc_
  "comment_count":len(comments),"comment_anchor_paragraphs":len(comments_anchors),
  "comment_authors":dict(collections.Counter(c["author"] for c in comments)),
  "comment_anchor_ids":len({i for a in comments_anchors for i in a["comment_ids"].split(";") if i}),
- "limitations":["Literal wordhead-in-paragraph hits are candidate alignments, not proof of textual equivalence.",
+ "limitations":["A match requires the normalized DOCX paragraph to begin with the JSON headword and to fall under a matching radical heading; it remains a candidate alignment, not proof of textual equivalence.",
  "Only up to 12 candidate paragraphs per entry/document are retained.",
  "Comment bodies are not exported; only length, hash, author/date and a short preview are recorded.",
  "DOCX paragraph text excludes drawing-only content and may not represent text boxes or image glyphs."]}
