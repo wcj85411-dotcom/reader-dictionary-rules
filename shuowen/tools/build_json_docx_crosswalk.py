@@ -25,12 +25,16 @@ for fp in sorted(data.glob("*.json"),key=lambda p:int(p.stem) if p.stem.isdigit(
   entries.append({"id":o.get("id"),"wordhead":o.get("wordhead",""),"volume":o.get("volume",""),"radical":o.get("radical",""),"explanation":o.get("explanation","")})
 # Parse docs once. Paragraph text and heading context only; comments kept as metadata.
 doc_paras={}; comments=[]; comments_anchors=[]
+radical_norms={norm(x.get("radical","")) for x in entries if norm(x.get("radical",""))}
 for label,filename in docs:
  path=up/filename; doc=Document(str(path)); rows=[]; h1=h2=""
  for i,p in enumerate(doc.paragraphs,1):
   t=p.text or ""; style=p.style.name if p.style else ""
   if style.startswith("Heading 1") and t.strip(): h1=t.strip(); h2=""
   elif style.startswith("Heading 2") and t.strip(): h2=t.strip()
+  elif t.strip().endswith("部") and norm(t) in radical_norms:
+   # Some radical titles are visually formatted but incorrectly stored as Normal paragraphs.
+   h2=t.strip()
   rows.append({"paragraph":i,"heading1":h1,"heading2":h2,"text":t,"text_norm":norm(t),"style":style})
  doc_paras[label]=rows
  if label=="notes":
@@ -88,8 +92,9 @@ with (out/"json-docx-crosswalk.csv").open("w",encoding="utf-8-sig",newline="") a
 heading_rows=[]
 for label,rows in doc_paras.items():
  for p in rows:
-  if p["style"].startswith("Heading"):
+  if p["style"].startswith("Heading") or (p["text"].strip().endswith("部") and norm(p["text"]) in radical_norms):
    heading_rows.append({"doc":label,"paragraph":p["paragraph"],"style":p["style"],
+    "heading_detection":"style" if p["style"].startswith("Heading") else "text_pattern",
     "heading1":p["heading1"],"heading2":p["heading2"],"text":p["text"]})
 with (out/"docx-heading-inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
  fields=["doc","paragraph","style","heading1","heading2","text"]
