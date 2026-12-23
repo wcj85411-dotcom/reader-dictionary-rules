@@ -26,7 +26,8 @@ for filename in docs:
             rr=etree.fromstring(z.read(rp))
             rels={x.get("Id"):x.get("Target") for x in rr}
         body=xml.find(".//{%s}body"%W)
-        xml_paras=body.xpath(".//w:p",namespaces=NS)
+        xml_paras=body.findall("./{%s}p"%W)
+        nested_xml_paragraph_count=len(body.xpath(".//w:p",namespaces=NS))-len(xml_paras)
         records=[]; style_counts=collections.Counter(); heading_counts=collections.Counter()
         previous_heading1=""; previous_heading2=""
         for idx,p in enumerate(doc.paragraphs,1):
