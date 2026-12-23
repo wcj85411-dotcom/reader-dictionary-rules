@@ -6,6 +6,7 @@ on:
     paths:
       - "shuowen/tools/inspect_fonts_docx.py"
       - "shuowen/tools/inspect_docx_semantics.py"
+      - "shuowen/tools/sample_shared_media.py"
       - ".github/workflows/shuowen-font-docx.yml"
 
 permissions:
@@ -25,7 +26,9 @@ jobs:
         run: python shuowen/tools/inspect_fonts_docx.py /tmp/upstream-shuowen shuowen/audit/font-docx-inspection.md
       - name: Inspect DOCX semantic structure (read-only)
         run: python shuowen/tools/inspect_docx_semantics.py /tmp/upstream-shuowen shuowen/audit/docx-semantic-review.md
-      - name: Upload inspection reports
+      - name: Create stratified visual sample of shared media
+        run: python shuowen/tools/sample_shared_media.py /tmp/upstream-shuowen /tmp/shuowen-media-sample
+      - name: Upload inspection reports and temporary visual sample
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -35,3 +38,4 @@ jobs:
             shuowen/audit/font-docx-inspection.json
             shuowen/audit/docx-semantic-review.md
             shuowen/audit/docx-semantic-review.json
+            /tmp/shuowen-media-sample/
