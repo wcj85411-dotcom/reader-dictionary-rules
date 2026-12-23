@@ -40,6 +40,12 @@ jobs:
           assert (p/'source-extraction-ooxml-part-inventory.csv').is_file()
           assert s['ooxml_parts_scanned'] > 0, s
           assert s['ooxml_parts_with_parse_errors'] == 0, s
+          assert s['ooxml_media_files'] > 0, s
+          assert s['ooxml_media_referenced_files'] > 0, s
+          assert s['ooxml_relationship_rows'] > 0, s
+          assert (p/'source-extraction-media-inventory.csv').is_file()
+          assert (p/'source-extraction-relationships.csv').is_file()
+          assert s['pua_character_count'] >= 0, s
           print(json.dumps(s,ensure_ascii=False,indent=2))
           PY
       - name: Upload recovery audit
