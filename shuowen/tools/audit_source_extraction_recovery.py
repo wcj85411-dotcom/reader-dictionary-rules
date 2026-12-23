@@ -9,7 +9,7 @@ docs=[("editable","A说文解字可编辑版.docx"),("duanzhu","A说文解字_�
 ranges=((0xE000,0xF8FF),(0xF0000,0xFFFFD),(0x100000,0x10FFFD))
 def norm(s):
  s=str(s or "")
- s=re.sub(r"[\\s\\u3000·•．。:：、（）()\\[\\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
+ s=re.sub(r"[\s\u3000·•．。:：、（）()\\[\\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
  return s.replace("部","")
 def sha(s):return hashlib.sha256(s.encode("utf-8")).hexdigest()
 def pua(s):return sorted({f"U+{ord(c):04X}" for c in s if any(a<=ord(c)<=b for a,b in ranges)})
@@ -89,5 +89,5 @@ write_csv(out/"word-heading-inventory.csv",heading_rows,["doc","paragraph","head
 summary={"json_entries":len(entries),"strict_editable_matched":len(entries)-len(queue),"strict_editable_unmatched":len(queue),"recovery_queue_rows":len(queue),"candidate_rows":len(candidates),"candidate_relation_counts":dict(relcounts),"candidate_versions":{lb:sum(x["doc_version"]==lb for x in candidates) for lb,_ in docs},"unmatched_without_any_candidate":sum(x["candidate_count"]==0 for x in queue),"limitations":["Paragraph-level python-docx extraction does not fully expose text boxes or drawing-only glyphs.","Formatting inheritance resolves direct and style-chain color/bold; theme transforms/document defaults require OOXML review.","Red/bold is a retrieval signal, not a textual authority judgment.","Aliases are provisional retrieval mappings and never overwrite source values."]}
 (out/"source-extraction-recovery-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 report=["# 原文提取恢复审计（跨版本、跨标题）","",*[f"- {k}: {v}" for k,v in summary.items()],"","## 输出文件","- source-extraction-recovery-queue.csv：严格未匹配 JSON 记录，一条一行。","- source-extraction-candidates.csv：所有候选段落及格式、图片、PUA、哈希证据。","- word-heading-inventory.csv：三版部首标题清单。","- source-extraction-recovery-summary.json：机器统计。",""]
-(out/"source-extraction-recovery-report.md").write_text("\\n".join(report),encoding="utf-8")
+(out/"source-extraction-recovery-report.md").write_text("\n".join(report),encoding="utf-8")
 print(json.dumps(summary,ensure_ascii=False))
