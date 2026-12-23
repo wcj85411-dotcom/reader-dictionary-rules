@@ -37,11 +37,27 @@ for name in docs:
         if relpath in names:
             relroot=etree.fromstring(z.read(relpath))
             relmap={e.get("Id"):e.get("Target") for e in relroot}
+        revision_tags=("ins","del","moveFrom","moveTo","moveFromRangeStart","moveFromRangeEnd",
+            "moveToRangeStart","moveToRangeEnd","customXmlInsRangeStart","customXmlInsRangeEnd",
+            "customXmlDelRangeStart","customXmlDelRangeEnd","pPrChange","rPrChange","sectPrChange",
+            "tblPrChange","tblGridChange","trPrChange","tcPrChange","cellIns","cellDel","cellMerge")
+        revision_counts={}
         revisions=[]
-        for tag in ("ins","del","moveFrom","moveTo"):
-            for el in xml.xpath(f".//w:{tag}",namespaces=NS):
+        for tag in revision_tags:
+            nodes=xml.xpath(f".//w:{tag}",namespaces=NS)
+            if nodes: revision_counts[tag]=len(nodes)
+            for el in nodes:
                 text="".join(el.xpath(".//w:t/text() | .//w:delText/text()",namespaces=NS))
-                revisions.append({"type":tag,"author":el.get(f"{{{W}}}author"),"date":el.get(f"{{{W}}}date"),"text":text[:500]})
+                para=el
+                while para is not None and para.tag != f"{{{W}}}p":
+                    para=para.getparent()
+                context="".join(para.xpath(".//w:t/text() | .//w:delText/text()",namespaces=NS)) if para is not None else ""
+                revisions.append({"type":tag,"author":el.get(f"{{{W}}}author"),
+                    "date":el.get(f"{{{W}}}date"),"id":el.get(f"{{{W}}}id"),
+                    "text":text[:500],"paragraph_context":context[:500]})
+        comment_range_counts={tag:len(xml.xpath(f".//w:{tag}",namespaces=NS))
+            for tag in ("commentRangeStart","commentRangeEnd","commentReference")}
+        comment_range_counts={k:v for k,v in comment_range_counts.items() if v}
         comments=[]
         if "word/comments.xml" in names:
             cr=etree.fromstring(z.read("word/comments.xml"))
@@ -75,7 +91,7 @@ for name in docs:
          "style_counts":dict(style_counts),"run_font_counts":dict(run_font_counts.most_common(25)),
          "media_files":len(media),"image_inventory":image_inventory,"duplicate_image_hash_groups":duplicate_hashes,
          "image_relationship_references":image_refs,"comment_parts":comment_files,"comments":comments,
-         "revisions":revisions,"custom_xml_parts":custom,"font_table_names":font_table}
+         "revisions":revisions,"revision_tag_counts":revision_counts,"comment_range_tag_counts":comment_range_counts,"custom_xml_parts":custom,"font_table_names":font_table}
     reports.append(rep)
     md += [f"## {name}","","- Heading 标题段落："+str(len(headings)),
            f"- 媒体文件：{len(media)}；正文图片引用：{len(image_refs)}；SHA-256 重复组：{len(duplicate_hashes)}",
