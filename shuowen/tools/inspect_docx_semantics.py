@@ -42,6 +42,11 @@ for name in docs:
             "customXmlDelRangeStart","customXmlDelRangeEnd","pPrChange","rPrChange","sectPrChange",
             "tblPrChange","tblGridChange","trPrChange","tcPrChange","cellIns","cellDel","cellMerge")
         revision_counts={}
+        revision_like_counts=collections.Counter()
+        for node in xml.iter():
+            local=etree.QName(node).localname
+            if local.startswith(("ins","del","move","customXml")):
+                revision_like_counts[local]+=1
         revisions=[]
         for tag in revision_tags:
             nodes=xml.xpath(f".//w:{tag}",namespaces=NS)
@@ -91,12 +96,12 @@ for name in docs:
          "style_counts":dict(style_counts),"run_font_counts":dict(run_font_counts.most_common(25)),
          "media_files":len(media),"image_inventory":image_inventory,"duplicate_image_hash_groups":duplicate_hashes,
          "image_relationship_references":image_refs,"comment_parts":comment_files,"comments":comments,
-         "revisions":revisions,"revision_tag_counts":revision_counts,"comment_range_tag_counts":comment_range_counts,"custom_xml_parts":custom,"font_table_names":font_table}
+         "revisions":revisions,"revision_tag_counts":revision_counts,"revision_like_tag_counts":dict(revision_like_counts),"comment_range_tag_counts":comment_range_counts,"custom_xml_parts":custom,"font_table_names":font_table}
     reports.append(rep)
     md += [f"## {name}","","- Heading 标题段落："+str(len(headings)),
            f"- 媒体文件：{len(media)}；正文图片引用：{len(image_refs)}；SHA-256 重复组：{len(duplicate_hashes)}",
            f"- 批注部件：{comment_files or '无'}；批注文本条数：{len(comments)}",
-           f"- 修订记录：{len(revisions)}；自定义 XML 部件：{custom or '无'}",
+           f"- 实际修订标签：{revision_counts or '无'}；修订候选前缀标签：{dict(revision_like_counts) or '无'}；可提取修订文本记录：{len(revisions)}；自定义 XML 部件：{custom or '无'}",
            f"- 字体表：{', '.join(font_table) or '无'}",
            "- PUA 上下文："+(json.dumps(pua_context,ensure_ascii=False) if pua_context else "无"),
            "- 批注文本："+(json.dumps(comments,ensure_ascii=False) if comments else "无"),
