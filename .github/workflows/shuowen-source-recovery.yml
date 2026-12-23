@@ -1,3 +1,4 @@
+# Deep OOXML validation is included in this audit.
 name: Shuowen source extraction recovery audit
 on:
   workflow_dispatch:
