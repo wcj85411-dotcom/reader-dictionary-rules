@@ -1,0 +1,26 @@
+name: Shuowen PUA glyph outline render
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/render_pua_glyphs.py"
+      - ".github/workflows/shuowen-pua-glyph-render.yml"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit project
+        uses: actions/checkout@v4
+      - name: Fetch public upstream source files
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install fontTools
+        run: python -m pip install --disable-pip-version-check fonttools
+      - name: Render PUA glyph outlines to SVG
+        run: python shuowen/tools/render_pua_glyphs.py /tmp/upstream-shuowen /tmp/shuowen-pua-glyphs
+      - name: Upload private inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-pua-glyph-outlines
+          path: /tmp/shuowen-pua-glyphs/
