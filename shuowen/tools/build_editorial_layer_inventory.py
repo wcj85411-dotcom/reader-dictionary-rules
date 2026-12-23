@@ -63,7 +63,7 @@ for filename in docs:
         # XML-only paragraphs (e.g. text boxes) are counted separately; python-docx's paragraph sequence excludes some nested structures.
         report={"file":filename,"paragraph_count":len(records),"style_counts":dict(style_counts),
                 "heading_counts":dict(heading_counts),"paragraphs":records,
-                "xml_paragraph_count":len(xml_paras),"paragraph_count_delta":len(xml_paras)-len(records)}
+                "xml_paragraph_count":len(xml_paras),"nested_xml_paragraph_count":nested_xml_paragraph_count,"paragraph_count_delta":len(xml_paras)-len(records)}
         all_reports.append(report)
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(all_reports,ensure_ascii=False,indent=2),encoding="utf-8")
