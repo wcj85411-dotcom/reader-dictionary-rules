@@ -66,18 +66,26 @@ for label,filename in docs:
  parsed[label]=rows
 # Reproduce strict editable exact-radical prefix lookup, then search all headings and all versions.
 queue=[];candidates=[];relcounts=collections.Counter()
-firstchar={lb:collections.defaultdict(list) for lb,_ in docs}
+from bisect import bisect_left
+prefix_index={}
 for lb,rows in parsed.items():
- for p in rows:
-  if p["tn"]:firstchar[lb][p["tn"][0]].append(p)
+ prefix_index[lb]=sorted((p["tn"],p["para"],p) for p in rows if p["tn"])
+def prefix_hits(label,prefix):
+ index=prefix_index[label]
+ pos=bisect_left(index,(prefix,0))
+ while pos<len(index):
+  text_value,_,paragraph=index[pos]
+  if not text_value.startswith(prefix):break
+  yield paragraph
+  pos+=1
 for e in entries:
  h,r=norm(e["head"]),norm(e["rad"])
- strict=[p for p in firstchar["editable"].get(h[:1],[]) if p["hn"]==r and p["tn"].startswith(h)]
+ if not h:continue
+ strict=any(p["hn"]==r for p in prefix_hits("editable",h))
  if strict:continue
  found=[]
  for label,_ in docs:
-  for p in firstchar[label].get(h[:1],[]):
-   if not p["tn"].startswith(h):continue
+  for p in prefix_hits(label,h):
    a=next((x for x in by_alias.get(r,[]) if norm(x["word_heading"])==p["hn"]),None)
    relation="same_radical" if p["hn"]==r else "alias_candidate" if a else "different_heading_unclassified"
    marked=p["marked"]
