@@ -97,7 +97,7 @@
 - 段注自改白文本：0 个无正文引用；
 - 笔记版：46 个无正文引用，其中 39 个可在其他 XML 部件找到，剩余 7 个在本轮扫描的 XML 部件中未找到引用。
 
-因此目前有 **15 个媒体文件**在正文及本轮扫描的非正文 XML 部件中均未找到引用（可编辑版 8、笔记版 7）。这 15 个暂列“未定位/可能遗留媒体”，不删除、不纳入 EPUB；还需确认是否有 VML、文本框、关系外链或其他未覆盖结构。
+因此当时尚未覆盖所有 XML 部件，因此这 15 个文件只能暂列未定位；后续全 XML 扫描已将其全部找回，详见第 9 节。
 
 本轮非正文扫描工作流：
 https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51297925261
@@ -125,3 +125,35 @@ https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51297925
 https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51298304613
 
 新增脚本：extract_pua_context_media.py
+
+
+## 9. 全部 XML 媒体关系审计（run 8）
+
+第 8 轮工作流成功完成，新增脚本 `audit_all_xml_media_relationships.py` 对三份 DOCX 的全部 XML 部件及其关系文件进行扫描，覆盖正文以外的关系部件以及 DrawingML/SVG 等媒体关系。
+
+结果：
+- XML 媒体关系引用：12,231 次；
+- 媒体包文件：12,004 个；
+- 有 XML 关系引用的媒体文件：12,004 个；
+- 未找到 XML 关系引用的媒体文件：**0 个**。
+- 元素/属性计数：`blip@embed` 12,214、`svgBlip@embed` 15、`imgLayer@embed` 2。
+
+此前 15 个未定位文件全部找到引用：
+- 可编辑版 8 个：7 个 SVG、1 个 WDP；
+- 笔记版 7 个：6 个 SVG、1 个 WDP；
+- SVG 分别关联璿、毒、蕛、脚注、莎、菉/㸬等上下文；WDP 在可编辑版沇条和笔记版弑条附近被引用。
+- image273.svg 与 image277.svg 各有两次引用；其余所列文件各有一次引用。
+
+完整清单及上下文见 [全部 XML 媒体关系审计](all-xml-media-relationship-audit-run1.md)。
+
+**更正此前第 7 节结论：**“15 个媒体文件未定位”已被全 XML 扫描结果推翻；当前没有证据支持将这 15 个文件判为遗留或无用媒体。不能因为它们未出现在主文档图片引用清单中就删除。
+
+### 下一项 PUA 检查
+
+媒体关系覆盖问题已关闭。下一步按既定顺序，分别检查 U+F7E4、U+F582、U+F1A4、U+EE90：
+1. 记录每个 PUA 字符所在 run 的字体属性（run 级 rFonts 与段落样式字体），不再只依赖 python-docx 的字体名称简写；
+2. 提取已检查字体中对应 PUA 映射的字形轮廓摘要；
+3. 将 U+EE90 的字体字形与「輮」段落上下文比对；「巨」段落两张图片仍只作为候选证据，不凭同段关系定字；
+4. 对无 Unicode cmap 映射的三个码位继续检查专用编码/图片证据，不擅自替换字符。
+
+本阶段仍不修改古籍字头，不把字体内部 glyph 名称当作字形释读结论。
