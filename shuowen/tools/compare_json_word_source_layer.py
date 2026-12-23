@@ -10,7 +10,7 @@ Wdoc=src/"A说文解字可编辑版.docx"; data=src/"Codes/data"
 def norm(s):
  s=str(s or "")
  s=re.sub(r"[\s\u3000，。；：、！？「」『』（）()《》〈〉【】\[\]“”‘’—…·]", "", s)
- return s
+ return s.replace("部", "")
 def sha(s): return hashlib.sha256(s.encode("utf-8")).hexdigest()
 entries=[]
 for fp in sorted(data.glob("*.json"),key=lambda p:int(p.stem) if p.stem.isdigit() else 10**12):
