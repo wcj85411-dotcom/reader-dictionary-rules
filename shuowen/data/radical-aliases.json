@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "purpose": "检索用候选映射；不得改写 JSON radical 或 DOCX 原始标题；全部待影印及版本证据复核。",
+  "aliases": [
+    {"canonical_radical":"歺","word_heading":"𣦵","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：29 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"𠬞","word_heading":"廾","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：15 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"卩","word_heading":"卪","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：11 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"戶","word_heading":"戸","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：10 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"尣","word_heading":"尢","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：10 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"鼓","word_heading":"𡔷","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：9 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"㚔","word_heading":"𫯟","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：6 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"井","word_heading":"丼","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：5 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"冂","word_heading":"𫡃","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：4 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"丄","word_heading":"𠄞","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md；ID 7、8仍需单独核验","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"亾","word_heading":"亡","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：4 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"珡","word_heading":"琴","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：3 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"甾","word_heading":"𠙹","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：3 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"冖","word_heading":"冂","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：3 IDs；与冂部冲突，必须逐字头限定","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"𠬜","word_heading":"𡴂","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：2 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"告","word_heading":"吿","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：2 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"𣐺","word_heading":"𣎺","alias_type":"glyph_form_candidate","evidence":"crosswalk-305-review-batch1.md：2 IDs","confidence":"probable","review_status":"needs_review"},
+    {"canonical_radical":"口","word_heading":"舌","alias_type":"classification_difference_candidate","evidence":"ID 941；独立部首与口部归类差异","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"攴","word_heading":"鼓","alias_type":"editorial_reclassification_candidate","evidence":"ID 2041；大徐本编排与段注观点需分离","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"隹","word_heading":"鳥","alias_type":"classification_difference_candidate","evidence":"ID 2290；字形构件/归部待核","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"冃","word_heading":"肉","alias_type":"classification_difference_candidate","evidence":"ID 4785；版本归部待核","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"欠","word_heading":"放","alias_type":"editorial_reclassification_candidate","evidence":"ID 5537；Word 采用放部编排","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"鬼","word_heading":"隹","alias_type":"editorial_reclassification_candidate","evidence":"ID 5807；段注移部观点不能误作大徐本归部","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"山","word_heading":"品","alias_type":"classification_difference_candidate","evidence":"ID 5853；品部/山部差异待核","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"彑","word_heading":"㣇","alias_type":"classification_difference_candidate","evidence":"ID 6078；独立部首与彑部差异待核","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"囟","word_heading":"𦥓","alias_type":"unresolved_heading_candidate","evidence":"ID 6666；标题字形/归类待核","confidence":"low","review_status":"needs_review"},
+    {"canonical_radical":"肉","word_heading":"月","alias_type":"unresolved_heading_candidate","evidence":"ID 2658；月/肉字形系统及版本归部待核","confidence":"low","review_status":"needs_review"}
+  ]
+}
