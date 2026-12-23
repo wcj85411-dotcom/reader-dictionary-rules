@@ -106,6 +106,8 @@ summary={"json_entries":len(entries),"strict_editable_matched":len(entries)-len(
 ooxml_candidates=[];part_inventory=[]
 WNS={"w":"http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 RNS={"r":"http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
+unmatched_ids={q["json_id"] for q in queue}
+unmatched_entries=[e for e in entries if e["id"] in unmatched_ids]
 for label,filename in docs:
  fp=up/filename
  with zipfile.ZipFile(fp) as zf:
@@ -125,11 +127,9 @@ for label,filename in docs:
     drawings=len(p.xpath(".//w:drawing",namespaces=WNS))+len(p.xpath(".//w:pict",namespaces=WNS))
     objects=len(p.xpath(".//w:object",namespaces=WNS))
     embeds=p.xpath(".//a:blip/@r:embed",namespaces={"a":"http://schemas.openxmlformats.org/drawingml/2006/main",**RNS})
-    for e in entries:
+    for e in unmatched_entries:
      h=norm(e["head"])
      if not h or not norm(txt).startswith(h):continue
-     r=norm(e["rad"])
-     if any(q["json_id"]==e["id"] and q["doc_version"]==label and norm(q["word_heading"])=="" for q in []):continue
      ooxml_candidates.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"part":part,"paragraph_index":ix,"paragraph_text":txt,"is_textbox":in_tb,"is_table":in_table,"drawing_count":drawings,"object_count":objects,"embedded_image_relationships":";".join(embeds),"has_pua":bool(puas),"pua_codepoints":";".join(puas),"paragraph_sha256":sha(txt),"evidence":"raw OOXML w:p text; includes nested paragraphs and non-body parts","conclusion":"ooxml_candidate_needs_review"})
    part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_chars":pua_count,"parse_error":""})
 write_csv(out/"source-extraction-ooxml-candidates.csv",ooxml_candidates)
