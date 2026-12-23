@@ -97,7 +97,7 @@ for label,rows in doc_paras.items():
     "heading_detection":"style" if p["style"].startswith("Heading") else "text_pattern",
     "heading1":p["heading1"],"heading2":p["heading2"],"text":p["text"]})
 with (out/"docx-heading-inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
- fields=["doc","paragraph","style","heading1","heading2","text"]
+ fields=["doc","paragraph","style","heading_detection","heading1","heading2","text"]
  w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(heading_rows)
 # For unmatched entries, retain a separate low-confidence queue of prefix hits in other radical sections.
 unmatched=[]
