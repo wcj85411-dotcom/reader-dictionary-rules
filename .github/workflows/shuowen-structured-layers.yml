@@ -24,3 +24,5 @@ jobs:
             shuowen/build/shuowen-layered.jsonl
             shuowen/build/shuowen-layered-validation.json
             shuowen/build/shuowen-layered-validation.md
+
+# Re-run validation after count semantics correction.
