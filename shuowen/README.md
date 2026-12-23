@@ -46,7 +46,7 @@
 - 第 11 轮主文档段落字体审计确认：可编辑版 4 个 PUA、笔记版 11 种 PUA（18 次），段注自改白文本无 PUA；四个已知 PUA run 的 hAnsi 均为「宋体-方正超大字符集」，eastAsia 未显式指定。四款已检查字体中仅北师大 Mac 版映射 U+EE90（glyph `uniEE90`），其余目标码位未发现 Unicode cmap 映射。详见 [PUA 字体核验报告](audit/pua-font-review-run11.md)。
 - 全包 PUA 扫描已完成：三份 DOCX 共扫描 52 个 XML 部件，确认 15 种 PUA、22 次出现，全部位于 `word/document.xml`；其他 XML 部件没有额外 PUA，且未发现 U+FFFD。详见 [PUA 全包扫描报告](audit/pua-full-scan-run1.md)。
 - 未把任何上游字体或整份 Word 原稿复制进本仓库。
-- 字体继承与全 cmap 子表复核发现：三份 DOCX 均未嵌入字体；北师大常规版 Symbol cmap 将 U+F7E4、U+F1A4 映射到 glyph18753、glyph17747；北师大 Mac 版 Unicode cmap 将 U+EE90 映射到 uniEE90。首轮轮廓渲染显示 U+F7E4 对应 glyph18753 的轮廓为空；U+F1A4 与 U+EE90 已提取轮廓，但初版图像边界框有误，正在用实际轮廓边界重渲染，尚未确认字形身份。详见 [DOCX 字体继承与全 cmap 核验](audit/docx-font-inheritance-run1.md)。
+- 字体继承与全 cmap 子表复核发现：三份 DOCX 均未嵌入字体；北师大常规版 Symbol cmap 将 U+F7E4、U+F1A4 映射到 glyph18753、glyph17747；北师大 Mac 版 Unicode cmap 将 U+EE90 映射到 uniEE90。U+F7E4 对应 glyph18753 无轮廓；U+F1A4、U+EE90 已提取轮廓，但字形身份尚未确认。run 顺序复核还发现巨条两张同段图片实际位于后文“巨或从木，矢”与“古文巨”之后，不是 U+F7E4 的直接图像证据。详见 [DOCX 字体继承与全 cmap 核验](audit/docx-font-inheritance-run1.md) 和 [PUA run 顺序与图片交叉核验](audit/pua-run-order-image-crosscheck-run1.md)。
 - 笔记版 11 种 PUA、18 次出现的段落语境已完成初审：均位于“章记”或整理者按语中的古文字、异体和构形讨论；当前不作为《说文》正文或段注字符处理。具体字形仍未证实，已建立 [笔记版 PUA 语境审查报告](audit/notes-pua-context-review-run1.md)。
 - 三个已映射 PUA 字形已完成轮廓提取与修正渲染：U+F7E4 映射到的 glyph18753 实际无轮廓；U+F1A4 的 glyph17747 与 U+EE90 的 uniEE90 已成功提取轮廓，但身份尚未确认。详见 [PUA 字形轮廓渲染核验](audit/pua-glyph-outline-render-run2.md)。
 
@@ -64,7 +64,7 @@
 1. [x] 从三份 DOCX 共同媒体中分层抽取 54 张样本并完成首轮视觉分类。54 张均为 PNG，视觉上均呈现汉字/古文字字形图样；未见明显整页扫描或一般性插图。详细边界见 [视觉抽样报告](audit/media-visual-sampling-run1.md)。
 2. [x] 抽查三份版本独有媒体：段注自改白文本 20/20 全检，可编辑版与笔记版各抽样 24 张；可编辑版样本主要为字形图，笔记版样本含字形图及照片/表格/流程图。详见 [版本独有媒体视觉抽样](audit/media-unique-visual-sampling-run1.md)。
 3. [x] 三版图片引用与段落位置关联、全部 XML 媒体关系扫描已完成（12,231 次关系引用覆盖 12,004 个媒体文件，未定位为 0）。68 张独有样本中 62 张匹配正文段落，另外 6 张均追溯到笔记版 comments.xml。可编辑版「巨」条 U+F7E4 同段两张图片已单独导出。详见 [图片—段落—PUA 关联报告](audit/image-paragraph-pua-crosswalk-run1.md) 与 [全部 XML 媒体关系审计](audit/all-xml-media-relationship-audit-run1.md)。
-4. [ ] PUA 字符、字体映射与图像证据交叉核对：全包扫描确认 15 种 PUA、22 次出现。笔记版 11 种 PUA 的语境已归入整理者按语/古文字讨论，不能直接并入正文。可编辑版四个 PUA 中，U+F7E4 映射到空轮廓；U+F1A4、U+EE90 已提取并修正渲染，但身份未证实；U+F582 尚无字体映射。下一步集中回查巨条两张图片、撲/輮条字形资料和帶条的字体替换证据。另需单独解决 JSON 7793「拳」条 U+E843 的字形身份。
+4. [ ] PUA 字符、字体映射与图像证据交叉核对：全包扫描确认 15 种 PUA、22 次出现。笔记版 11 种 PUA 的语境已归入整理者按语/古文字讨论，不能直接并入正文。可编辑版四个 PUA 中，U+F7E4 映射到空轮廓；U+F1A4、U+EE90 已提取并修正渲染，但身份未证实；U+F582 尚无字体映射。下一步集中检查四个 PUA 的前后段落、字符样式、主题字体和 Word 字体替换规则，并为撲/輮条寻找独立字形证据；巨条两张后置图片不再作为 U+F7E4 的直接证据。另需单独解决 JSON 7793「拳」条 U+E843 的字形身份。
 5. [ ] 对三份 Word 的正文、段注、整理者按语、笔记和批注进行语义分层。
 6. [ ] 完成第一阶段总报告后，再进入第二阶段原文与段注逐卷校勘。
 7. [ ] 只有在底本、许可、字形和结构问题达到可控状态后，才开始 EPUB 3 制作与 Android 阅读测试。
