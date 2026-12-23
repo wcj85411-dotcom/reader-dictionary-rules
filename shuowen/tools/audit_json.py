@@ -52,6 +52,8 @@ def main() -> int:
     variant_count = 0
     note_count = 0
     empty_note_lists = 0
+    empty_note_records: list[tuple[str, str, str]] = []
+    empty_notes_by_volume = collections.Counter()
     html_samples: list[str] = []
     unicode_samples: list[str] = []
     duplicate_heads: list[tuple[str, list[str]]] = []
@@ -114,6 +116,8 @@ def main() -> int:
             note_count += len(notes)
             if not notes:
                 empty_note_lists += 1
+                empty_note_records.append((path.name, str(head or ""), str(vol or "")))
+                empty_notes_by_volume[str(vol or "(空卷次)")] += 1
             for i, n in enumerate(notes):
                 if not isinstance(n, dict):
                     errors.append(f"{path.name}: duan_notes[{i}] 不是 object")
@@ -184,6 +188,11 @@ def main() -> int:
     report.extend(f"| {k} | {v} |" for k, v in sorted(volumes.items()))
     report += ["", "## 重复字头（前 100 组；可能是异体、重出或数据设计，需人工判定）", ""]
     report += [f"- {head!r}: {', '.join(names)}" for head, names in duplicate_heads[:100]] or ["- 未发现重复字头。"]
+    report += ["", "## 无段注记录分布", ""]
+    report += ["| 卷次 | 条数 |", "|---|---:|"]
+    report += [f"| {k} | {v} |" for k, v in sorted(empty_notes_by_volume.items())]
+    report += ["", "记录清单（前 500 条；完整数量见统计）：", ""]
+    report += [f"- {name} / 字头 {head!r} / 卷次 {vol}" for name, head, vol in empty_note_records[:500]] or ["- 未发现无段注记录。"]
     report += ["", "## Unicode / HTML 扫描", ""]
     report += [f"- {k}: {v:,}" for k, v in unicode_counts.most_common()] or ["- 未发现扫描项。"]
     report += ["", "HTML 标签出现字段统计：", ""]
