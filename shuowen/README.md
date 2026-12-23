@@ -43,7 +43,8 @@
 - 第 8 轮全 XML 关系扫描进一步覆盖全部 XML 部件：12,231 次媒体关系引用覆盖 12,004 个媒体文件，未引用文件为 0。此前 15 个未定位文件全部在 document.xml 或 footnotes.xml 中找到引用，详见 [全部 XML 媒体关系审计](audit/all-xml-media-relationship-audit-run1.md)。
 - 第 8 轮确认：旧报告中段注自改白文本 8 次、笔记版 15 次“修订标记”均为误计，实际是 Word 域指令 `w:instrText`。三份已检查的正文 XML 均未检出标准修订元素。
 - 第 9 轮 cmap 检查确认：北师大常规版使用 Windows Symbol cmap，不能把它当作 Unicode PUA 映射；北师大 Mac 版和方正超大字符集字体均将 U+E843 映射到名为 `uniE843` 的字形，但两者轮廓摘要不同，仍不能认定对应「𨤑」。
-- 可编辑版正文有 4 个 PUA 字符，笔记版有 11 种 PUA 码位；三份 Word 正文均未直接出现 U+E843。
+- 第 11 轮主文档段落字体审计确认：可编辑版 4 个 PUA、笔记版 11 种 PUA（18 次），段注自改白文本无 PUA；四个已知 PUA run 的 hAnsi 均为「宋体-方正超大字符集」，eastAsia 未显式指定。四款已检查字体中仅北师大 Mac 版映射 U+EE90（glyph `uniEE90`），其余目标码位未发现 Unicode cmap 映射。详见 [PUA 字体核验报告](audit/pua-font-review-run11.md)。
+- 全包 PUA 扫描已完成：三份 DOCX 共扫描 52 个 XML 部件，确认 15 种 PUA、22 次出现，全部位于 `word/document.xml`；其他 XML 部件没有额外 PUA，且未发现 U+FFFD。详见 [PUA 全包扫描报告](audit/pua-full-scan-run1.md)。
 - 未把任何上游字体或整份 Word 原稿复制进本仓库。
 
 详细报告：
@@ -59,8 +60,8 @@
 
 1. [x] 从三份 DOCX 共同媒体中分层抽取 54 张样本并完成首轮视觉分类。54 张均为 PNG，视觉上均呈现汉字/古文字字形图样；未见明显整页扫描或一般性插图。详细边界见 [视觉抽样报告](audit/media-visual-sampling-run1.md)。
 2. [x] 抽查三份版本独有媒体：段注自改白文本 20/20 全检，可编辑版与笔记版各抽样 24 张；可编辑版样本主要为字形图，笔记版样本含字形图及照片/表格/流程图。详见 [版本独有媒体视觉抽样](audit/media-unique-visual-sampling-run1.md)。
-3. [ ] 正在进行：已建立三版正文图片引用与段落位置关联（12,013 次引用），68 张独有样本中 62 张匹配正文段落；提取到可编辑版 4 个 PUA 上下文；其中「巨」条 U+F7E4 同段另有 2 张图片，已单独导出待比对。另有 6 张样本已全部追溯到笔记版 comments.xml。第 8 轮全 XML 关系审计覆盖 12,004 个媒体文件，12,231 次关系引用，未定位文件为 0；此前 15 个未定位文件已全部找到引用。详见 [图片—段落—PUA 关联报告](audit/image-paragraph-pua-crosswalk-run1.md) 与 [全部 XML 媒体关系审计](audit/all-xml-media-relationship-audit-run1.md)。
-4. [ ] 完成 PUA 字符、字体映射与图像证据的交叉核对，尤其解决 JSON 7793「拳」条 U+E843 的字形身份。
+3. [x] 三版图片引用与段落位置关联、全部 XML 媒体关系扫描已完成（12,231 次关系引用覆盖 12,004 个媒体文件，未定位为 0）。68 张独有样本中 62 张匹配正文段落，另外 6 张均追溯到笔记版 comments.xml。可编辑版「巨」条 U+F7E4 同段两张图片已单独导出。详见 [图片—段落—PUA 关联报告](audit/image-paragraph-pua-crosswalk-run1.md) 与 [全部 XML 媒体关系审计](audit/all-xml-media-relationship-audit-run1.md)。
+4. [ ] 正在进行：PUA 字符、字体映射与图像证据交叉核对。全包扫描已确认三份 DOCX 共 15 种 PUA、22 次出现，全部位于 document.xml；U+FFFD 为 0。四个已知 PUA 的 run 字体属性与四款字体 cmap 对照已记录，但字形身份仍未全部解决。下一步检查字体表、主题、嵌入字体和非 Unicode cmap，再渲染 glyph 与条目图片比对。另需单独解决 JSON 7793「拳」条 U+E843 的字形身份。
 5. [ ] 对三份 Word 的正文、段注、整理者按语、笔记和批注进行语义分层。
 6. [ ] 完成第一阶段总报告后，再进入第二阶段原文与段注逐卷校勘。
 7. [ ] 只有在底本、许可、字形和结构问题达到可控状态后，才开始 EPUB 3 制作与 Android 阅读测试。
