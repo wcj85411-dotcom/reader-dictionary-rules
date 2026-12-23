@@ -6,6 +6,7 @@ on:
       - "shuowen/tools/compare_json_word_source_layer.py"
       - ".github/workflows/shuowen-source-layer-comparison.yml"
 permissions:
+  # Re-run with radical-indexed matching to keep the full-book comparison efficient.
   contents: read
 jobs:
   compare:
