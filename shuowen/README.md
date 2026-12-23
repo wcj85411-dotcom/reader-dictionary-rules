@@ -57,3 +57,16 @@ README 将其描述为“说文段注WORD版（LTSC）”，并明确提醒谨�
 - 字体目录中北师大与方正字体均存在授权不明/需授权风险，未获明确嵌入许可前不打包进 EPUB。
 
 阶段状态：第一阶段尚未关闭；DOCX 结构分析和字体映射结果待工作流完成，原页影印复核也仍需继续。未生成 EPUB。
+
+
+### 字体与 Word 结构第一轮结果（2026-12-23）
+
+检查报告：[`audit/font-docx-inspection-findings.md`](audit/font-docx-inspection-findings.md)。自动检查运行：<https://github.com/wcj85411-dotcom/reader-dictionary-rules/actions/runs/51268133707>。
+
+- U+E843 在北师大说文小篆 Mac 版和方正超大字符集字体中均有 cmap 映射，glyph name 为 `uniE843`；尚未证明字形就是「𨤑」。
+- 北师大普通版 TTF 未发现 Unicode cmap 条目，需检查其 cmap 子表编码形式，不能据此断言字体没有字形。
+- 三份 DOCX 的正文均未直接出现 U+E843；可编辑版有 4 个 PUA 字符，笔记版有 11 个 PUA 码位，段注自改白文本未发现 PUA。
+- 三份 DOCX 分别包含 4,039、3,817、4,148 个媒体文件；笔记版有 5 个批注部件及 15 个修订标记，段注自改白文本有 8 个修订标记。
+- 第二轮标题、私用区上下文、图片 Drawing 元素及字体表分析脚本已加入，正在由 Actions 执行。
+
+当前仍未把任何上游字体或 Word 原稿复制进仓库；未生成 EPUB。
