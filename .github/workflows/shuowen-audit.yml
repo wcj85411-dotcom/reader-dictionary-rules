@@ -1,0 +1,28 @@
+name: Shuowen JSON audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/audit_json.py"
+      - ".github/workflows/shuowen-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit project
+        uses: actions/checkout@v4
+      - name: Fetch upstream public source
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Run read-only JSON audit
+        run: python shuowen/tools/audit_json.py --source /tmp/upstream-shuowen --out shuowen/audit/json-full-report.md
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-json-audit
+          path: shuowen/audit/json-full-report.md
