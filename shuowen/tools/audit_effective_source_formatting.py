@@ -11,7 +11,7 @@ doc=Document(str(root/"A说文解字可编辑版.docx"))
 data=root/"Codes/data"
 def norm(s):
  s=str(s or "")
- s=re.sub(r"[\\s\\u3000，。；：、！？「」『』（）()《》〈〉【】\\[\\]“”‘’—…·]","",s)
+ s=re.sub(r"[\s\u3000，。；：、！？「」『』（）()《》〈〉【】\[\]“”‘’—…·]","",s)
  return s.replace("部","")
 def sha(s): return hashlib.sha256(s.encode("utf-8")).hexdigest()
 def style_chain(style):
