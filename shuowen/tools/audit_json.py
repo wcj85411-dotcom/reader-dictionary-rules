@@ -92,6 +92,8 @@ def main() -> int:
         vol = obj.get("volume")
         if isinstance(vol, str):
             volumes[vol] += 1
+            if not vol.strip():
+                warnings.append(f"{path.name}: volume 卷次为空")
         rad = obj.get("radical")
         if isinstance(rad, str):
             radicals[rad] += 1
@@ -133,11 +135,13 @@ def main() -> int:
                         unicode_counts["U+FFFD replacement"] += 1
                         if len(unicode_samples) < 30:
                             unicode_samples.append(f"{path.name} / {key}: U+FFFD")
+                        warnings.append(f"{path.name} / {key}: 含 U+FFFD 替换字符")
                     elif cat in ("Co", "Cs", "Cc") and ch not in "\n\r\t":
                         label = "private-use" if cat == "Co" else ("surrogate" if cat == "Cs" else "control")
                         unicode_counts[label] += 1
                         if len(unicode_samples) < 30:
                             unicode_samples.append(f"{path.name} / {key}: U+{ord(ch):04X} ({label})")
+                        warnings.append(f"{path.name} / {key}: 含 U+{ord(ch):04X} {label} 字符")
                     elif ch == "?":
                         unicode_counts["question-mark"] += 1
 
