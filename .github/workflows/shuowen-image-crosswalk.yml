@@ -1,0 +1,28 @@
+name: Shuowen image paragraph crosswalk
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/map_docx_images.py"
+      - ".github/workflows/shuowen-image-crosswalk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public upstream DOCX sources
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install XML dependency
+        run: python -m pip install --disable-pip-version-check lxml
+      - name: Map image relationships to paragraphs
+        run: python shuowen/tools/map_docx_images.py /tmp/upstream-shuowen /tmp/shuowen-image-crosswalk
+      - name: Upload crosswalk
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-image-paragraph-crosswalk
+          path: /tmp/shuowen-image-crosswalk/
