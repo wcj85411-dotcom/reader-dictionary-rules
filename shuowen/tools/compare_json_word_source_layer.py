@@ -42,11 +42,14 @@ for i,p in enumerate(doc.paragraphs,1):
   "runs":run_text})
 # Match only by exact wordhead prefix within the expected radical heading; retain ambiguous IDs separately.
 by_id=collections.defaultdict(list)
+paragraphs_by_radical=collections.defaultdict(list)
+for p in paragraphs:
+ paragraphs_by_radical[norm(p["heading2"])].append(p)
 for e in entries:
  head=norm(e["wordhead"]); rad=norm(e["radical"])
  if not head: continue
- for p in paragraphs:
-  if norm(p["heading2"])==rad and not p["style"].startswith("Heading") and p["text_norm"].startswith(head):
+ for p in paragraphs_by_radical.get(rad,[]):
+  if not p["style"].startswith("Heading") and p["text_norm"].startswith(head):
    by_id[e["id"]].append((e,p))
 rows=[]; statuses=collections.Counter(); color_counts=collections.Counter()
 for e in entries:
