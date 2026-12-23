@@ -24,7 +24,8 @@ for path in files:
         layers=[{"sequence":1,"source_text":obj.get("explanation",""),"duan_commentary":""}]
     variants=obj.get("variants") or []
     counts["variant_records"]+=len(variants)
-    counts["duan_segments"]+=len(layers)
+    counts["duan_note_segments"]+=len(notes)
+    counts["normalized_text_segments"]+=len(layers)
     if not obj.get("wordhead"): missing.append({"id":ident,"file":path.name,"field":"wordhead"})
     record={
       "id":ident,"source_file":path.name,"wordhead":obj.get("wordhead",""),
@@ -53,7 +54,8 @@ lines=["# 结构化分层数据验证报告","","本次只从上游 JSON 结构�
        f"- 缺失字头字段：{len(missing)}",
        f"- 有段注分段记录：{counts['entries_with_duan_notes']}",
        f"- 无段注分段记录：{counts['entries_without_duan_notes']}",
-       f"- 正文/段注分段总数：{counts['duan_segments']}",
+       f"- 段玉裁注文分段数：{counts['duan_note_segments']}",
+       f"- 规范化正文片段数（含无段注记录的正文）：{counts['normalized_text_segments']}",
        f"- 异体记录数：{counts['variant_records']}","",
        "## 分层规则","",
        "1. 每条 duan_notes[].explanation 单独存为 source_text（许书原文层）。",
