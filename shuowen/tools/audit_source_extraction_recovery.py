@@ -127,11 +127,12 @@ for label,filename in docs:
     drawings=len(p.xpath(".//w:drawing",namespaces=WNS))+len(p.xpath(".//w:pict",namespaces=WNS))
     objects=len(p.xpath(".//w:object",namespaces=WNS))
     embeds=p.xpath(".//a:blip/@r:embed",namespaces={"a":"http://schemas.openxmlformats.org/drawingml/2006/main",**RNS})
+    normalized_text=norm(txt)
     for e in unmatched_entries:
      h=norm(e["head"])
-     if not h or not norm(txt).startswith(h):continue
+     if not h or not normalized_text.startswith(h):continue
      ooxml_candidates.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"part":part,"paragraph_index":ix,"paragraph_text":txt,"is_textbox":in_tb,"is_table":in_table,"drawing_count":drawings,"object_count":objects,"embedded_image_relationships":";".join(embeds),"has_pua":bool(puas),"pua_codepoints":";".join(puas),"paragraph_sha256":sha(txt),"evidence":"raw OOXML w:p text; includes nested paragraphs and non-body parts","conclusion":"ooxml_candidate_needs_review"})
-   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_chars":pua_count,"parse_error":""})
+   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_codepoints_observed":pua_count,"parse_error":""})
 write_csv(out/"source-extraction-ooxml-candidates.csv",ooxml_candidates)
 write_csv(out/"source-extraction-ooxml-part-inventory.csv",part_inventory)
 summary["ooxml_paragraph_candidates"]=len(ooxml_candidates)
