@@ -72,9 +72,22 @@ for filename in docs:
                             "preview":short(text,100),"run_count":len(runs),"runs":runs,
                             "images":imgs,"has_pua":any(x["pua"] for x in runs),
                             "has_drawing":bool(imgs)})
-        # XML-only paragraphs (e.g. text boxes) are counted separately; python-docx's paragraph sequence excludes some nested structures.
+        # Aggregate run-level editorial signals without inferring their meaning from color alone.
+        run_counts=collections.Counter()
+        run_samples=collections.defaultdict(list)
+        for para in records:
+            for run in para["runs"]:
+                for key in ("color","highlight","font","ascii_font","eastAsia_font","bold","italic","underline","strike","size_pt","style"):
+                    value=run.get(key)
+                    if value not in (None,False,"False"):
+                        token=json.dumps(value,ensure_ascii=False,sort_keys=True)
+                        run_counts[(key,token)]+=1
+                        if len(run_samples[(key,token)])<5:
+                            run_samples[(key,token)].append({"paragraph":para["paragraph"],"heading2":para["heading2"],"text":run["text"][:50]})
+        run_summary=[{"attribute":k,"value":v,"count":n,"samples":run_samples[(k,v)]}
+                     for (k,v),n in sorted(run_counts.items(),key=lambda x:(x[0][0],-x[1]))]
         report={"file":filename,"paragraph_count":len(records),"style_counts":dict(style_counts),
-                "heading_counts":dict(heading_counts),"paragraphs":records,
+                "heading_counts":dict(heading_counts),"paragraphs":records,"run_summary":run_summary,
                 "xml_paragraph_count":len(xml_paras),"nested_xml_paragraph_count":nested_xml_paragraph_count,"paragraph_count_delta":len(xml_paras)-len(records)}
         all_reports.append(report)
 out.parent.mkdir(parents=True,exist_ok=True)
@@ -96,6 +109,13 @@ for r in all_reports:
             lines.append(f"- ¶{p['paragraph']} [{p['heading1']} / {p['heading2']}] {'、'.join(flags)}；len={p['text_len']}；{p['preview']}")
             n+=1
             if n>=250: lines.append("- （本节最多展示前 250 条；完整索引在 artifact JSON 中。）"); break
+    lines.append("")
+for r in all_reports:
+    lines += ["### Run 格式属性频次（仅为可观察标记，不直接等同于文本层语义）",""]
+    for item in r["run_summary"]:
+        if item["attribute"] in ("color","highlight","font","ascii_font","eastAsia_font","bold","italic","underline","strike","size_pt"):
+            samples="；".join(f"¶{s['paragraph']} {s['text']}" for s in item["samples"][:3])
+            lines.append(f"- {item['attribute']}={item['value']}：{item['count']} 次；样本：{samples}")
     lines.append("")
 out.with_suffix(".md").write_text("\n".join(lines),encoding="utf-8")
 print("Editorial layer inventory created:",len(all_reports),"documents")
