@@ -1,0 +1,29 @@
+name: Shuowen shared media visual sampling
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/sample_shared_media.py"
+      - ".github/workflows/shuowen-media-sample.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit project
+        uses: actions/checkout@v4
+      - name: Fetch public upstream DOCX sources
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install image dependency
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Generate stratified visual sample
+        run: python shuowen/tools/sample_shared_media.py /tmp/upstream-shuowen /tmp/shuowen-media-sample
+      - name: Upload temporary visual sample
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-shared-media-visual-sample
+          path: /tmp/shuowen-media-sample/
