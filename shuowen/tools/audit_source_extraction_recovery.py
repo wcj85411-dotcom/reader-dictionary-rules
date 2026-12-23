@@ -9,7 +9,7 @@ docs=[("editable","A说文解字可编辑版.docx"),("duanzhu","A说文解字_�
 ranges=((0xE000,0xF8FF),(0xF0000,0xFFFFD),(0x100000,0x10FFFD))
 def norm(s):
  s=str(s or "")
- s=re.sub(r"[\s\u3000·•．。:：、（）()\\[\\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
+ s=re.sub(r"[\s\u3000·•．。:：、（）()\[\]【】「」『』“”‘’《》〈〉，；！？—…]+","",s)
  return s.replace("部","")
 def sha(s):return hashlib.sha256(s.encode("utf-8")).hexdigest()
 def pua(s):return sorted({f"U+{ord(c):04X}" for c in s if any(a<=ord(c)<=b for a,b in ranges)})
@@ -81,13 +81,13 @@ def prefix_hits(label,prefix):
 for e in entries:
  h,r=norm(e["head"]),norm(e["rad"])
  if not h:continue
- strict=any(p["hn"]==r and not p["style"].startswith("Heading") for p in prefix_hits("editable",h))
+ strict=any((p["hn"]==r or p["hn"].startswith(r) or r in p["hn"]) and not p["style"].startswith("Heading") for p in prefix_hits("editable",h))
  if strict:continue
  found=[]
  for label,_ in docs:
   for p in prefix_hits(label,h):
    a=next((x for x in by_alias.get(r,[]) if norm(x["word_heading"])==p["hn"]),None)
-   relation="same_radical" if p["hn"]==r else "alias_candidate" if a else "different_heading_unclassified"
+   relation="same_radical_heading" if (p["hn"]==r or p["hn"].startswith(r) or r in p["hn"]) else "alias_candidate" if a else "different_heading_unclassified"
    marked=p["marked"]
    item={"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"word_heading":p["heading"],"word_paragraph":p["para"],"relation":relation,"alias_type":a.get("alias_type","") if a else "","alias_review_status":a.get("review_status","") if a else "","color_counts":json.dumps(dict(p["colors"]),ensure_ascii=False),"bold_char_count":p["bold"],"format_inheritance_sources":";".join(f"{k[0]}|{k[1]}:{v}" for k,v in p["formats"].most_common(8)),"has_image":bool(p["draw"] or p["obj"]),"drawing_count":p["draw"],"object_count":p["obj"],"has_pua":bool(p["pua"]),"pua_codepoints":";".join(p["pua"]),"paragraph_chars":len(p["text"]),"paragraph_sha256":sha(p["text"]),"marked_text_chars":len(marked),"marked_text_sha256":sha(marked),"evidence":"paragraph prefix hit; heading context and formatting metadata retained","conclusion":"candidate_needs_review","next_action":"compare text, raw OOXML and facsimile"}
    candidates.append(item);found.append(item);relcounts[relation]+=1
