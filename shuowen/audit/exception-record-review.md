@@ -51,3 +51,48 @@
 3. 322、7793 两条字符异常，以及 3 条空卷次记录，列为必须追溯来源的异常。
 4. 下一步仍属于第一阶段：核查 478 条无段注记录的分布和原因，并核对上面 5 条 Unicode / 卷次异常的原始来源。
 5. 当前初核依据是上游 JSON 字段对照，不代表已完成与影印底本的文字校勘。
+
+
+## D. 追溯原始数据仓库（2026-12-23 第二轮）
+
+本轮依据整理仓库 README 指向的原始数据仓库 `shuowenjiezi/shuowen`（默认分支 master）逐条比对。该仓库公开声明 Apache-2.0 许可证；此许可信息仅适用于该仓库明确覆盖的内容，不自动延伸到另一整理仓库的 DOCX、字体或个人校订。
+
+原始数据仓库：<https://github.com/shuowenjiezi/shuowen>
+
+### D1. 五条异常记录的追溯结果
+
+| 记录 | 原始仓库比对结果 | 当前结论 | 处理状态 |
+|---|---|---|---|
+| 322 | 原始仓库 `data/322.json` 的 `wordhead` 是单字「𧀼」，整理仓库变成「𧀼�」；但原始仓库的 `indexes[0]` 本身仍为「𧀼�」 | **字头可据原始数据恢复为「𧀼」；索引字段仍有替换字符，不能视为完全修复** | wordhead 来源已核实；indexes 待查 |
+| 7793 | 原始仓库同样含 `explanation: 从手聲`（U+E843）；段注字段另有「𨤑聲」 | 私用区字符不是整理仓库转换时新产生；问题已存在于上游原始数据。尚未取得可信的字形映射表或原始字形证据 | 来源已追溯；具体字形待核 |
+| 1082 | 原始仓库 `volume` 也为空 | 缺卷次不是整理仓库新增错误；原始数据自身没有提供答案 | 来源已追溯；卷次仍待权威版本核定 |
+| 4385 | 原始仓库 `volume` 也为空 | 同上 | 来源已追溯；卷次仍待权威版本核定 |
+| 6568 | 原始仓库 `volume` 也为空 | 同上 | 来源已追溯；卷次仍待权威版本核定 |
+
+### D2. 三组重点重复字头的原始数据比对
+
+| 字头 | 原始仓库比对结果 | 判断 |
+|---|---|---|
+| 堀（9008、9104） | 两条在原始仓库中均已存在，且释文分别为「突也。《詩》曰……从土，屈省聲。」与「兔堀也。从土屈聲。」；第二条段注还讨论两条篆文可能由一字化为二字的问题 | 不是整理仓库导入时偶然复制出来的重复项；确有版本/字形分条争议，应对照段注所说各本及宋本影印，不自动合并或删除 |
+| 詿（1617、1657） | 两条均存在于原始仓库；1617 为「从言圭聲」，1657 为「从言，佳省聲」，1657 无段注 | 差异在原始数据层已存在。构形说法有差异，不能按相同读音和释义视为重复错误 |
+| 誤（1616、1658） | 两条均存在于原始仓库；释文、部首、读音、构件完全相同，1658 的段注为空，1616 有段注 | 高度疑似同一条目的重复收录/段注遗漏，但尚不能仅凭数据库字段判定哪条应删；须核对可靠底本及原始整理稿 |
+
+### D3. 第一阶段异常追溯小结
+
+1. 322 的字头「𧀼」已由原始仓库独立确认，可作为修复候选；同记录索引字段仍有 U+FFFD，需后续单独处理。
+2. 7793 的 U+E843 与三条空卷次均可追溯到原始数据仓库，属于上游数据遗留问题，不是当前整理仓库独有的转换损坏。
+3. 堀、詿、誤三组重复均已存在于原始数据源；其中誤的两条字段高度一致，值得重点校勘，但仍未达到可直接删除的证据标准。
+4. 本轮尚未解析三份 DOCX，也未取得权威底本影印页，因此**不宣称五条异常均已解决，也不宣称第一阶段已经结束**。
+5. 下一步顺序：先取得可核验的原始底本/整理稿文本证据，处理 322 的索引缺字和 7793 的字形映射；再核定三条空卷次；最后完成三组重点重复的版本校勘。未经核实不改原文。
+
+### D4. 本轮核验链接
+
+- 原始数据仓库：<https://github.com/shuowenjiezi/shuowen>
+- 322：<https://github.com/shuowenjiezi/shuowen/blob/master/data/322.json>
+- 7793：<https://github.com/shuowenjiezi/shuowen/blob/master/data/7793.json>
+- 1082：<https://github.com/shuowenjiezi/shuowen/blob/master/data/1082.json>
+- 4385：<https://github.com/shuowenjiezi/shuowen/blob/master/data/4385.json>
+- 6568：<https://github.com/shuowenjiezi/shuowen/blob/master/data/6568.json>
+- 堀：<https://github.com/shuowenjiezi/shuowen/blob/master/data/9008.json>、<https://github.com/shuowenjiezi/shuowen/blob/master/data/9104.json>
+- 詿：<https://github.com/shuowenjiezi/shuowen/blob/master/data/1617.json>、<https://github.com/shuowenjiezi/shuowen/blob/master/data/1657.json>
+- 誤：<https://github.com/shuowenjiezi/shuowen/blob/master/data/1616.json>、<https://github.com/shuowenjiezi/shuowen/blob/master/data/1658.json>
