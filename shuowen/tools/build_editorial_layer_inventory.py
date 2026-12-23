@@ -42,10 +42,22 @@ for filename in docs:
             for ri,r in enumerate(p.runs):
                 if not r.text and not (r._r.xpath(".//w:drawing") or r._r.xpath(".//w:pict")): continue
                 rf=r.font
-                runs.append({"i":ri,"text":short(r.text,60),"font":rf.name,"bold":rf.bold,"italic":rf.italic,
-                             "underline":rf.underline,"size_pt":round(rf.size.pt,2) if rf.size else None,
+                rpr=r._r.find("{%s}rPr"%W)
+                def rattr(tag,attr):
+                    el=rpr.find("{%s}%s"%(W,tag)) if rpr is not None else None
+                    return el.get("{%s}%s"%(W,attr)) if el is not None else None
+                fonts=rpr.find("{%s}rFonts"%W) if rpr is not None else None
+                runs.append({"i":ri,"text":short(r.text,100),"text_len":len(r.text or ""),
+                             "font":rf.name,"ascii_font":fonts.get("{%s}ascii"%W) if fonts is not None else None,
+                             "eastAsia_font":fonts.get("{%s}eastAsia"%W) if fonts is not None else None,
+                             "bold":rf.bold,"italic":rf.italic,"underline":str(rf.underline) if rf.underline is not None else None,
+                             "strike":rf.strike,"all_caps":rf.all_caps,"small_caps":rf.small_caps,
+                             "size_pt":round(rf.size.pt,2) if rf.size else None,
+                             "color":rattr("color","val"),"highlight":rattr("highlight","val"),
+                             "lang":rattr("lang","val"),"eastAsia_lang":rattr("lang","eastAsia"),
+                             "vertical_align":str(rf.subscript) if rf.subscript else ("superscript" if rf.superscript else None),
                              "style":r.style.name if r.style else None,
-                             "pua":[f"U+{ord(c):X}" for c in r.text if 0xE000<=ord(c)<=0xF8FF or 0xF0000<=ord(c)<=0xFFFFD or 0x100000<=ord(c)<=0x10FFFD]})
+                             "pua":[f"U+{ord(ch):X}" for ch in r.text if 0xE000<=ord(ch)<=0xF8FF or 0xF0000<=ord(ch)<=0xFFFFD or 0x100000<=ord(ch)<=0x10FFFD]})
             imgs=[]
             if pxml is not None:
                 for b in pxml.xpath(".//a:blip",namespaces=NS):
@@ -57,7 +69,7 @@ for filename in docs:
             if style.startswith("Heading"): heading_counts[style]+=1
             records.append({"paragraph":idx,"style":style,"style_id":pstyle,"heading1":previous_heading1,
                             "heading2":previous_heading2,"text_len":len(text),"text_sha256":sha(text),
-                            "preview":short(text,100),"run_count":len(runs),"runs":runs[:12],
+                            "preview":short(text,100),"run_count":len(runs),"runs":runs,
                             "images":imgs,"has_pua":any(x["pua"] for x in runs),
                             "has_drawing":bool(imgs)})
         # XML-only paragraphs (e.g. text boxes) are counted separately; python-docx's paragraph sequence excludes some nested structures.
