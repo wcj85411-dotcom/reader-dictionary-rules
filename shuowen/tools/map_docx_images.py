@@ -60,7 +60,7 @@ def inspect_doc(root,label,filename,image_rows,paragraph_rows,pua_rows,inventory
    if name.startswith("word/media/"):
     data=z.read(name); digest=hashlib.sha256(data).hexdigest()
     inventory.append({"version":label,"media_path":name,"sha256":digest,"main_document_reference_count":ref_hashes.get(digest,0)})
-  return {"version":label,"paragraphs":para_no,"image_relationship_refs":ref_count,"heading1_paragraphs":sum(1 for x in paragraph_rows if x["version"]==label and x["heading1"] and x["style_id"]),"heading2_paragraphs":sum(1 for x in paragraph_rows if x["version"]==label and x["heading2"] and x["style_id"]),"pua_paragraphs":sum(1 for x in pua_rows if x["version"]==label)}
+  return {"version":label,"paragraphs":para_no,"image_relationship_refs":ref_count,"heading1_paragraphs":sum(1 for x in paragraph_rows if x["version"]==label and x["style_id"]=="1"),"heading2_paragraphs":sum(1 for x in paragraph_rows if x["version"]==label and x["style_id"]=="2"),"pua_paragraphs":sum(1 for x in pua_rows if x["version"]==label)}
 def main():
  root=Path(sys.argv[1]); out=Path(sys.argv[2]); out.mkdir(parents=True,exist_ok=True)
  images=[]; paragraphs=[]; puas=[]; inventory=[]; stats=[]
