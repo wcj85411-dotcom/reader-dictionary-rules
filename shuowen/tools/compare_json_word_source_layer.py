@@ -64,7 +64,10 @@ for e in entries:
   continue
  _,p=candidates[0]
  a=norm(e["source_text"]); b=norm(p["vermilion_bold"])
- ratio=difflib.SequenceMatcher(None,a,b,autojunk=False).ratio() if a or b else 1.0
+ if not a and not b: ratio=1.0
+ elif a==b: ratio=1.0
+ elif a in b or b in a: ratio=min(len(a),len(b))/max(len(a),len(b))
+ else: ratio=difflib.SequenceMatcher(None,a,b).ratio()
  if not b: status="no_vermilion_bold_run"
  elif not a: status="no_json_source_text"
  elif ratio>=0.90: status="high_similarity"
