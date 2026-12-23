@@ -1,0 +1,25 @@
+name: Shuowen source layer comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shuowen/tools/compare_json_word_source_layer.py"
+      - ".github/workflows/shuowen-source-layer-comparison.yml"
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public upstream source files
+        run: git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check python-docx
+      - name: Compare JSON source text with marked Word runs
+        run: python shuowen/tools/compare_json_word_source_layer.py /tmp/upstream-shuowen shuowen/source-layer-comparison
+      - name: Upload comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-source-layer-comparison
+          path: shuowen/source-layer-comparison/
