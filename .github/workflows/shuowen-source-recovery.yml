@@ -46,6 +46,12 @@ jobs:
           assert (p/'source-extraction-media-inventory.csv').is_file()
           assert (p/'source-extraction-relationships.csv').is_file()
           assert s['pua_character_count'] >= 0, s
+          assert sum(s['pua_codepoint_character_frequencies'].values()) == s['pua_character_count'], s
+          assert s['ooxml_media_unique_hashes'] == 4377, s
+          assert s['consolidated_review_queue_rows'] == 258, s
+          assert s['unmatched_with_ooxml_candidates'] + s['unmatched_without_ooxml_candidates'] == 258, s
+          assert (p/'source-extraction-media-hash-groups.csv').is_file()
+          assert (p/'source-extraction-consolidated-review-queue.csv').is_file()
           print(json.dumps(s,ensure_ascii=False,indent=2))
           PY
       - name: Upload recovery audit

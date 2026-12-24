@@ -123,7 +123,7 @@ for label,filename in docs:
     in_tb=bool(p.xpath("ancestor::w:txbxContent",namespaces=WNS))
     in_table=bool(p.xpath("ancestor::w:tbl",namespaces=WNS))
     tb_count+=int(in_tb);table_count+=int(in_table)
-    puas=pua(txt);pua_count+=sum(1 for ch in txt if any(a<=ord(ch)<=b for a,b in ranges));pua_counter.update(puas)
+    puas=pua(txt);pua_count+=sum(1 for ch in txt if any(a<=ord(ch)<=b for a,b in ranges));pua_counter.update(f"U+{ord(ch):04X}" for ch in txt if any(a<=ord(ch)<=b for a,b in ranges))
     drawings=len(p.xpath(".//w:drawing",namespaces=WNS))+len(p.xpath(".//w:pict",namespaces=WNS))
     objects=len(p.xpath(".//w:object",namespaces=WNS))
     embeds=p.xpath(".//a:blip/@r:embed",namespaces={"a":"http://schemas.openxmlformats.org/drawingml/2006/main",**RNS})
@@ -132,7 +132,7 @@ for label,filename in docs:
      h=norm(e["head"])
      if not h or not normalized_text.startswith(h):continue
      ooxml_candidates.append({"json_id":e["id"],"wordhead":e["head"],"json_radical":e["rad"],"doc_version":label,"part":part,"paragraph_index":ix,"paragraph_text":txt,"is_textbox":in_tb,"is_table":in_table,"drawing_count":drawings,"object_count":objects,"embedded_image_relationships":";".join(embeds),"has_pua":bool(puas),"pua_codepoints":";".join(puas),"paragraph_sha256":sha(txt),"evidence":"raw OOXML w:p text; includes nested paragraphs and non-body parts","conclusion":"ooxml_candidate_needs_review"})
-   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_character_count":pua_count,"distinct_pua_codepoints":";".join(f"{k}:{v}" for k,v in sorted(pua_counter.items())),"parse_error":""})
+   part_inventory.append({"doc_version":label,"part":part,"paragraphs":len(ps),"textbox_paragraphs":tb_count,"table_paragraphs":table_count,"pua_character_count":pua_count,"pua_codepoint_character_frequencies":";".join(f"{k}:{v}" for k,v in sorted(pua_counter.items())),"parse_error":""})
 write_csv(out/"source-extraction-ooxml-candidates.csv",ooxml_candidates)
 write_csv(out/"source-extraction-ooxml-part-inventory.csv",part_inventory)
 # Inventory all embedded media and relationship targets in each DOCX package.
@@ -155,15 +155,41 @@ for label,filename in docs:
    media_inventory.append({"doc_version":label,"media_part":name,"extension":Path(name).suffix.lower(),"bytes":len(blob),"sha256":hashlib.sha256(blob).hexdigest(),"relationship_references":";".join(targets.get(name,[])),"reference_count":len(targets.get(name,[]))})
 write_csv(out/"source-extraction-media-inventory.csv",media_inventory)
 write_csv(out/"source-extraction-relationships.csv",relationship_inventory)
+# Hash-level cross-version media groups and a consolidated 258-ID human review queue.
+hash_groups=collections.defaultdict(list)
+for item in media_inventory: hash_groups[item["sha256"]].append(item)
+media_hash_rows=[]
+for digest,items in sorted(hash_groups.items()):
+ media_hash_rows.append({"sha256":digest,"occurrences":len(items),"doc_versions":";".join(sorted({x["doc_version"] for x in items})),"media_parts":";".join(f'{x["doc_version"]}:{x["media_part"]}' for x in items),"bytes":items[0]["bytes"]})
+write_csv(out/"source-extraction-media-hash-groups.csv",media_hash_rows)
+ooxml_by_id=collections.defaultdict(list)
+for item in ooxml_candidates:ooxml_by_id[item["json_id"]].append(item)
+review_rows=[]
+for q in queue:
+ hits=ooxml_by_id.get(q["json_id"],[])
+ review_rows.append({"json_id":q["json_id"],"wordhead":q["wordhead"],"json_radical":q["json_radical"],"paragraph_candidate_count":q["candidate_count"],"ooxml_candidate_count":len(hits),"ooxml_candidate_versions":";".join(sorted({x["doc_version"] for x in hits})),"ooxml_parts":";".join(sorted({x["part"] for x in hits})),"ooxml_has_drawing":any(int(x["drawing_count"])>0 for x in hits),"ooxml_has_pua":any(bool(x["has_pua"]) for x in hits),"review_status":"pending_manual_review","review_rule":"No automatic restoration or radical reassignment"})
+write_csv(out/"source-extraction-consolidated-review-queue.csv",review_rows)
 summary["ooxml_paragraph_candidates"]=len(ooxml_candidates)
 summary["ooxml_distinct_json_ids"]=len({x["json_id"] for x in ooxml_candidates})
 summary["ooxml_media_files"]=len(media_inventory)
 summary["ooxml_media_referenced_files"]=sum(bool(x["reference_count"]) for x in media_inventory)
 summary["ooxml_media_unreferenced_files"]=sum(not x["reference_count"] for x in media_inventory)
 summary["ooxml_media_total_bytes"]=sum(x["bytes"] for x in media_inventory)
+summary["ooxml_media_unique_hashes"]=len(hash_groups)
+summary["ooxml_media_hashes_shared_across_versions"]=sum(len({x["doc_version"] for x in items})>1 for items in hash_groups.values())
+summary["ooxml_media_hash_group_rows"]=len(media_hash_rows)
+summary["consolidated_review_queue_rows"]=len(review_rows)
+summary["unmatched_with_ooxml_candidates"]=sum(bool(ooxml_by_id.get(q["json_id"])) for q in queue)
+summary["unmatched_without_ooxml_candidates"]=sum(not ooxml_by_id.get(q["json_id"]) for q in queue)
 summary["ooxml_relationship_rows"]=len(relationship_inventory)
 summary["pua_character_count"]=sum(int(x["pua_character_count"]) for x in part_inventory)
-summary["pua_distinct_codepoints"]=len({p.split(":")[0] for x in part_inventory for p in x["distinct_pua_codepoints"].split(";") if p})
+summary["pua_distinct_codepoints"]=len({p.split(":")[0] for x in part_inventory for p in x.get("pua_codepoint_character_frequencies","").split(";") if p})
+summary["pua_codepoint_character_frequencies"]={}
+for x in part_inventory:
+ for item in x.get("pua_codepoint_character_frequencies","").split(";"):
+  if item:
+   k,v=item.split(":");summary["pua_codepoint_character_frequencies"][k]=summary["pua_codepoint_character_frequencies"].get(k,0)+int(v)
+assert sum(summary["pua_codepoint_character_frequencies"].values())==summary["pua_character_count"]
 summary["ooxml_textbox_candidates"]=sum(bool(x["is_textbox"]) for x in ooxml_candidates)
 summary["ooxml_table_candidates"]=sum(bool(x["is_table"]) for x in ooxml_candidates)
 summary["ooxml_candidates_with_pua"]=sum(bool(x["has_pua"]) for x in ooxml_candidates)
@@ -171,6 +197,6 @@ summary["ooxml_parts_scanned"]=len(part_inventory)
 summary["ooxml_parts_with_parse_errors"]=sum(bool(x["parse_error"]) for x in part_inventory)
 (out/"source-extraction-recovery-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 
-report=["# 原文提取恢复审计（跨版本、跨标题）","",*[f"- {k}: {v}" for k,v in summary.items()],"","## 输出文件","- source-extraction-recovery-queue.csv：严格未匹配 JSON 记录，一条一行。","- source-extraction-candidates.csv：所有候选段落及格式、图片、PUA、哈希证据。","- word-heading-inventory.csv：三版部首标题清单。","- source-extraction-recovery-summary.json：机器统计。",""]
+report=["# 原文提取恢复审计（跨版本、跨标题）","",*[f"- {k}: {v}" for k,v in summary.items()],"","## 输出文件","- source-extraction-recovery-queue.csv：严格未匹配 JSON 记录，一条一行。","- source-extraction-candidates.csv：所有候选段落及格式、图片、PUA、哈希证据。","- word-heading-inventory.csv：三版部首标题清单。","- source-extraction-media-hash-groups.csv：跨版本媒体哈希分组。","- source-extraction-consolidated-review-queue.csv：258 条严格未匹配记录与 OOXML 证据汇总，全部保持人工待审。","- source-extraction-recovery-summary.json：机器统计。",""]
 (out/"source-extraction-recovery-report.md").write_text("\n".join(report),encoding="utf-8")
 print(json.dumps(summary,ensure_ascii=False))
