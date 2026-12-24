@@ -106,7 +106,7 @@ pmap={p["paragraph"]:p for p in paras}
 by_rad=collections.defaultdict(list)
 for rad,i in current:
  if i in pmap: by_rad[rad].append(pmap[i])
-rows=[]; counts=collections.Counter()
+rows=[]; review_text_rows=[]; counts=collections.Counter()
 for e in entries:
  head=norm(e["wordhead"]); rad=norm(e["radical"])
  c=[p for p in by_rad.get(rad,[]) if p["norm"].startswith(head)]
@@ -122,6 +122,11 @@ for e in entries:
  ratio=difflib.SequenceMatcher(None,a,b).ratio() if a and b else 0
  rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status,**(diff_profile(a,b) if status in ("containment","sequence_comparison_needed") else {})})
  counts[status]+=1
+ if status in ("containment","sequence_comparison_needed"):
+  review_text_rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"status":status,"similarity":round(ratio,4),"source_text":e["source"],"marked_text":p["marked"],"paragraph_text":p["text"]})
+with (out/"effective-format-source-review-text.csv").open("w",encoding="utf-8-sig",newline="") as f:
+ if review_text_rows:
+  w=csv.DictWriter(f,fieldnames=list(review_text_rows[0])); w.writeheader(); w.writerows(review_text_rows)
 with (out/"effective-format-source-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
  fieldnames=list(dict.fromkeys(k for row in rows for k in row))
  w=csv.DictWriter(f,fieldnames=fieldnames); w.writeheader(); w.writerows(rows)
