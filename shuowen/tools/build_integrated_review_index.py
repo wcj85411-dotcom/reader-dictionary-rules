@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Join effective-format and cross-version recovery evidence without making editorial decisions."""
+import collections,csv,json,sys
+from pathlib import Path
+
+effective=Path(sys.argv[1]); recovery=Path(sys.argv[2]); out=Path(sys.argv[3])
+out.mkdir(parents=True,exist_ok=True)
+def read_csv(path):
+    with path.open(encoding="utf-8-sig",newline="") as f:
+        return list(csv.DictReader(f))
+fmt=read_csv(effective/"effective-format-source-audit.csv")
+rec=read_csv(recovery/"source-extraction-consolidated-review-queue.csv")
+by_id={r["json_id"]:r for r in rec}
+assert len(fmt)==9833, len(fmt)
+assert len({r["id"] for r in fmt})==len(fmt)
+assert len(rec)==258 and len(by_id)==258
+rows=[]
+counts=collections.Counter()
+with_ooxml=0
+for r in fmt:
+    rid=r["id"]
+    q=by_id.get(rid,{})
+    status=r["status"]
+    if status=="exact_normalized":
+        tier="normalized_exact_match_spotcheck"
+    elif status=="containment":
+        tier="boundary_and_scope_review"
+    elif status=="sequence_comparison_needed":
+        tier="sequence_difference_review"
+    elif status=="ambiguous":
+        tier="multiple_paragraph_candidates_review"
+    elif status=="unmatched":
+        tier="cross_version_recovery_review"
+    else:
+        tier="unclassified_review"
+    if q and int(q.get("ooxml_candidate_count") or 0)>0:
+        with_ooxml+=1
+    row={
+      "json_id":rid,"wordhead":r["wordhead"],"volume":r["volume"],"radical":r["radical"],
+      "effective_format_status":status,"review_tier":tier,"paragraph":r["paragraph"],
+      "candidate_count":r["candidate_count"],"json_chars":r["json_chars"],
+      "marked_chars":r["direct_or_inherited_marked_chars"],"near_marked_chars":r["near_marked_chars"],
+      "similarity":r["similarity"],"source_sha256":r["source_sha256"],"word_sha256":r["word_sha256"],
+      "recovery_paragraph_candidates":q.get("paragraph_candidate_count",""),
+      "recovery_ooxml_candidates":q.get("ooxml_candidate_count",""),
+      "ooxml_candidate_versions":q.get("ooxml_candidate_versions",""),
+      "ooxml_parts":q.get("ooxml_parts",""),"ooxml_has_drawing":q.get("ooxml_has_drawing",""),
+      "ooxml_has_pua":q.get("ooxml_has_pua",""),
+      "editorial_decision":"pending_manual_review" if status!="exact_normalized" else "not_adjudicated"
+    }
+    rows.append(row); counts[status]+=1
+fields=list(rows[0])
+with (out/"shuowen-integrated-review-index.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+summary={
+ "json_entries":len(rows),"effective_format_status_counts":dict(counts),
+ "strict_unmatched_rows":counts["unmatched"],"unmatched_with_ooxml_candidates":with_ooxml,
+ "unmatched_without_ooxml_candidates":counts["unmatched"]-with_ooxml,
+ "recovery_rows_joined":len(rec),"unique_json_ids":len({r["json_id"] for r in rows}),
+ "policy":"No automatic source restoration, glyph substitution, radical reassignment, or editorial acceptance. Similarity and formatting are retrieval evidence only."
+}
+assert summary["strict_unmatched_rows"]==258
+assert summary["unmatched_with_ooxml_candidates"]==64
+assert summary["unmatched_without_ooxml_candidates"]==194
+assert sum(counts.values())==9833
+(out/"shuowen-integrated-review-index-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+(out/"shuowen-integrated-review-index-report.md").write_text(
+ "# 《说文解字》跨审计层总复核索引\n\n"+
+ "\n".join(f"- {k}: {v}" for k,v in summary.items())+
+ "\n\n本索引只合并证据，不自动恢复原文、不替换字形、不重分部首，也不把相似度或格式标记视为校勘结论。\n",encoding="utf-8")
+print(json.dumps(summary,ensure_ascii=False,indent=2))
