@@ -134,6 +134,21 @@ jobs:
           recovery_queue = read_csv(root/"source-extraction-recovery/source-extraction-consolidated-review-queue.csv")
           assert len(recovery_queue) == recovery["consolidated_review_queue_rows"]
           assert len({r["json_id"] for r in recovery_queue}) == len(recovery_queue)
+
+          ai_root = root/"ai-editorial-review"
+          ai_summary = json.loads((ai_root/"ai-review-summary.json").read_text(encoding="utf-8"))
+          assert ai_summary["source_mutations"] == 0, ai_summary
+          assert ai_summary["human_adjudication_required"] is True, ai_summary
+          ai_results_path = ai_root/"ai-review-results.jsonl"
+          if ai_results_path.exists():
+              with ai_results_path.open(encoding="utf-8") as f:
+                  for line in f:
+                      if line.strip():
+                          result = json.loads(line)
+                          review = result["review"]
+                          assert review["human_review_required"] is True, result
+                          assert review["source_mutation_authorized"] is False, result
+
           assert recovery["ooxml_parts_with_parse_errors"] == 0, recovery
           assert recovery["ooxml_media_files"] > 0, recovery
           assert recovery["ooxml_relationship_rows"] > 0, recovery
