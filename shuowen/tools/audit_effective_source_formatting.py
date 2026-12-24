@@ -120,7 +120,7 @@ for e in entries:
  else: status="sequence_comparison_needed"
  import difflib
  ratio=difflib.SequenceMatcher(None,a,b).ratio() if a and b else 0
- rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status,**diff_profile(a,b)})
+ rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status,**(diff_profile(a,b) if status in ("containment","sequence_comparison_needed") else {})})
  counts[status]+=1
 with (out/"effective-format-source-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
  w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
