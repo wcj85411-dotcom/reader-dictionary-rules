@@ -15,7 +15,11 @@ def norm(s):
  return s.replace("部","")
 def sha(s): return hashlib.sha256(s.encode("utf-8")).hexdigest()
 def diff_profile(a,b):
- sm=difflib.SequenceMatcher(None,a,b,autojunk=False)
+ # Long repetitive Chinese passages make autojunk=False prohibitively expensive.
+ # Use exact alignment for short excerpts and difflib's heuristic alignment for
+ # long excerpts. These metrics only prioritize human review; they never decide text.
+ use_autojunk=(len(a)+len(b)>1200)
+ sm=difflib.SequenceMatcher(None,a,b,autojunk=use_autojunk)
  ops=sm.get_opcodes()
  prefix=0
  for x,y in zip(a,b):
@@ -29,6 +33,7 @@ def diff_profile(a,b):
  changed_b=sum(j2-j1 for tag,i1,i2,j1,j2 in ops if tag in ("replace","insert"))
  return {
   "diff_normalized_source_chars":len(a),"diff_normalized_marked_chars":len(b),
+  "diff_alignment_mode":"heuristic_autojunk" if use_autojunk else "exact_no_autojunk",
   "diff_common_prefix":prefix,"diff_common_suffix":suffix,
   "diff_equal_blocks":sum(tag=="equal" for tag,*_ in ops),
   "diff_replace_ops":sum(tag=="replace" for tag,*_ in ops),
