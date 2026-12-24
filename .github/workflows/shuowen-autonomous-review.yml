@@ -134,7 +134,7 @@ jobs:
               "source_text_mutations": 0,
               "validation": "passed"
           }
-          (root/"AUTONOMOUS-RUN-SUMMARY.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\\n", encoding="utf-8")
+          (root/"AUTONOMOUS-RUN-SUMMARY.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
           lines = [
               "# 《说文解字》全书自动审校运行报告",
               "",
@@ -155,8 +155,8 @@ jobs:
               "",
               *["- %s：%s" % (k, v) for k, v in report["effective_format_status_counts"].items()],
           ]
-          (root/"AUTONOMOUS-RUN-REPORT.md").write_text("\\n".join(lines)+"\\n", encoding="utf-8")
-          summary = "\\n".join(lines)
+          (root/"AUTONOMOUS-RUN-REPORT.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
+          summary = "\n".join(lines)
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
               f.write(summary)
           print(json.dumps(report, ensure_ascii=False, indent=2))
