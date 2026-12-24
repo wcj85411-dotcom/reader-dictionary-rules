@@ -2,7 +2,7 @@
 """Audit effective Word run formatting for source-text extraction misses.
 Exports only IDs, counts, style names, hashes and scores; never exports book text.
 """
-import collections,csv,hashlib,json,re,sys
+import collections,csv,hashlib,json,re,sys,difflib
 from pathlib import Path
 from docx import Document
 
@@ -14,6 +14,30 @@ def norm(s):
  s=re.sub(r"[\s\u3000，。；：、！？「」『』（）()《》〈〉【】\[\]“”‘’—…·]","",s)
  return s.replace("部","")
 def sha(s): return hashlib.sha256(s.encode("utf-8")).hexdigest()
+def diff_profile(a,b):
+ sm=difflib.SequenceMatcher(None,a,b,autojunk=False)
+ ops=sm.get_opcodes()
+ prefix=0
+ for x,y in zip(a,b):
+  if x!=y: break
+  prefix+=1
+ suffix=0
+ for x,y in zip(a[::-1],b[::-1]):
+  if x!=y: break
+  suffix+=1
+ changed_a=sum(i2-i1 for tag,i1,i2,j1,j2 in ops if tag in ("replace","delete"))
+ changed_b=sum(j2-j1 for tag,i1,i2,j1,j2 in ops if tag in ("replace","insert"))
+ return {
+  "diff_normalized_source_chars":len(a),"diff_normalized_marked_chars":len(b),
+  "diff_common_prefix":prefix,"diff_common_suffix":suffix,
+  "diff_equal_blocks":sum(tag=="equal" for tag,*_ in ops),
+  "diff_replace_ops":sum(tag=="replace" for tag,*_ in ops),
+  "diff_delete_ops":sum(tag=="delete" for tag,*_ in ops),
+  "diff_insert_ops":sum(tag=="insert" for tag,*_ in ops),
+  "diff_changed_source_chars":changed_a,"diff_changed_marked_chars":changed_b,
+  "diff_longest_equal_block":max((i2-i1 for tag,i1,i2,j1,j2 in ops if tag=="equal"),default=0),
+  "diff_first_change_offset":next((i1 for tag,i1,i2,j1,j2 in ops if tag!="equal"),"")
+ }
 def style_chain(style):
  seen=set()
  while style is not None and style.style_id not in seen:
@@ -96,11 +120,11 @@ for e in entries:
  else: status="sequence_comparison_needed"
  import difflib
  ratio=difflib.SequenceMatcher(None,a,b).ratio() if a and b else 0
- rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status})
+ rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status,**diff_profile(a,b)})
  counts[status]+=1
 with (out/"effective-format-source-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
  w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-summary={"json_entries":len(entries),"docx_paragraphs":len(doc.paragraphs),"statuses":dict(counts),"effective_color_char_counts":dict(run_stats),"top_style_format_combinations":[{"character_style":k[0],"color_source":k[1],"bold_source":k[2],"chars":v} for k,v in style_stats.most_common(60)],"limitations":["python-docx style inheritance is resolved for run and paragraph style chains; document defaults and theme color transforms are reported only indirectly and may require OOXML-level review.","The color #660000 plus bold is a source-text indicator, not an authority judgment.","No source text is exported; CSV contains hashes, counts, IDs and status only."]}
+summary={"json_entries":len(entries),"docx_paragraphs":len(doc.paragraphs),"statuses":dict(counts),"effective_color_char_counts":dict(run_stats),"top_style_format_combinations":[{"character_style":k[0],"color_source":k[1],"bold_source":k[2],"chars":v} for k,v in style_stats.most_common(60)],"limitations":["python-docx style inheritance is resolved for run and paragraph style chains; document defaults and theme color transforms are reported only indirectly and may require OOXML-level review.","The color #660000 plus bold is a source-text indicator, not an authority judgment.","No source text is exported; CSV contains hashes, counts, IDs, status and structural diff metrics only."]}
 (out/"effective-format-source-audit-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 (out/"effective-format-source-audit-report.md").write_text("# Word 原文格式继承审计\n\n"+"\n".join(f"- {k}: {v}" for k,v in summary.items())+"\n",encoding="utf-8")
 print(json.dumps(summary,ensure_ascii=False))

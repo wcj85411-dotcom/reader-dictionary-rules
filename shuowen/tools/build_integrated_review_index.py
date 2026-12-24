@@ -48,6 +48,8 @@ for r in fmt:
       "ooxml_has_pua":q.get("ooxml_has_pua",""),
       "editorial_decision":"pending_manual_review" if status!="exact_normalized" else "not_adjudicated"
     }
+    for key in ("diff_normalized_source_chars","diff_normalized_marked_chars","diff_common_prefix","diff_common_suffix","diff_equal_blocks","diff_replace_ops","diff_delete_ops","diff_insert_ops","diff_changed_source_chars","diff_changed_marked_chars","diff_longest_equal_block","diff_first_change_offset"):
+        row[key]=r.get(key,"")
     rows.append(row); counts[status]+=1
 fields=list(rows[0])
 # Retrieval-priority queue for the two large comparison classes. Similarity is
