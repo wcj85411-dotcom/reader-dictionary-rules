@@ -50,6 +50,21 @@ for r in fmt:
     }
     rows.append(row); counts[status]+=1
 fields=list(rows[0])
+# Retrieval-priority queue for the two large comparison classes. Similarity is
+# used only to order inspection, never to accept a reading or mark a row solved.
+priority=[]
+for row in rows:
+    if row["effective_format_status"] not in ("containment","sequence_comparison_needed"):
+        continue
+    sim=float(row["similarity"] or 0)
+    delta=abs(int(row["json_chars"] or 0)-int(row["marked_chars"] or 0))
+    band="P1_high_similarity" if sim>=0.90 else ("P2_mid_similarity" if sim>=0.75 else "P3_low_similarity")
+    priority.append({**row,"retrieval_priority":band,"length_delta":delta,
+                     "priority_rule":"Similarity and length delta only order review; no editorial decision."})
+priority.sort(key=lambda x:(-float(x["similarity"] or 0),int(x["length_delta"]),int(x["json_id"])))
+with (out/"shuowen-comparison-priority-queue.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    w=csv.DictWriter(f,fieldnames=list(priority[0]));w.writeheader();w.writerows(priority)
+priority_counts=collections.Counter(r["retrieval_priority"] for r in priority)
 with (out/"shuowen-integrated-review-index.csv").open("w",encoding="utf-8-sig",newline="") as f:
     w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
 summary={
@@ -57,12 +72,15 @@ summary={
  "strict_unmatched_rows":counts["unmatched"],"unmatched_with_ooxml_candidates":with_ooxml,
  "unmatched_without_ooxml_candidates":counts["unmatched"]-with_ooxml,
  "recovery_rows_joined":len(rec),"unique_json_ids":len({r["json_id"] for r in rows}),
+ "comparison_priority_rows":len(priority),"comparison_priority_bands":dict(priority_counts),
  "policy":"No automatic source restoration, glyph substitution, radical reassignment, or editorial acceptance. Similarity and formatting are retrieval evidence only."
 }
 assert summary["strict_unmatched_rows"]==258
 assert summary["unmatched_with_ooxml_candidates"]==64
 assert summary["unmatched_without_ooxml_candidates"]==194
 assert sum(counts.values())==9833
+assert len(priority)==1540
+assert sum(priority_counts.values())==1540
 (out/"shuowen-integrated-review-index-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 (out/"shuowen-integrated-review-index-report.md").write_text(
  "# 《说文解字》跨审计层总复核索引\n\n"+

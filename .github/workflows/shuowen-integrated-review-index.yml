@@ -40,6 +40,11 @@ jobs:
           assert s['effective_format_status_counts']=={'exact_normalized':8026,'containment':786,'sequence_comparison_needed':754,'unmatched':258,'ambiguous':9}, s
           assert s['unmatched_with_ooxml_candidates']==64 and s['unmatched_without_ooxml_candidates']==194, s
           assert all(r['editorial_decision'] in ('pending_manual_review','not_adjudicated') for r in rows)
+          with (p/'shuowen-comparison-priority-queue.csv').open(encoding='utf-8-sig',newline='') as f:
+              priority=list(csv.DictReader(f))
+          assert len(priority)==1540
+          assert {r['retrieval_priority'] for r in priority} <= {'P1_high_similarity','P2_mid_similarity','P3_low_similarity'}
+          assert all(r['editorial_decision']=='pending_manual_review' for r in priority)
           print(json.dumps(s,ensure_ascii=False,indent=2))
           PY
       - name: Upload integrated review index
