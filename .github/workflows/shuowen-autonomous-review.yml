@@ -1,0 +1,171 @@
+name: Shuowen autonomous full-book review
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - shuowen-review
+    paths:
+      - "shuowen/tools/**"
+      - "shuowen/data/**"
+      - ".github/workflows/shuowen-autonomous-review.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shuowen-autonomous-review-shuowen-review
+  cancel-in-progress: false
+
+jobs:
+  full-book-review:
+    if: github.ref == 'refs/heads/shuowen-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Verify protected working branch
+        shell: bash
+        run: |
+          test "${GITHUB_REF}" = "refs/heads/shuowen-review"
+          echo "Protected branch verified: ${GITHUB_REF}"
+
+      - name: Checkout review branch
+        uses: actions/checkout@v4
+        with:
+          ref: shuowen-review
+          fetch-depth: 1
+
+      - name: Fetch upstream source once
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+          git -C /tmp/upstream-shuowen rev-parse HEAD | tee /tmp/upstream-sha.txt
+          test -d /tmp/upstream-shuowen/Codes/data
+          test -f "/tmp/upstream-shuowen/A说文解字可编辑版.docx"
+          test -f "/tmp/upstream-shuowen/A说文解字_段注自改白文本.docx"
+          test -f "/tmp/upstream-shuowen/A说文解字可编辑版（笔记版）.docx"
+
+      - name: Install reproducible Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "python-docx==1.1.2" "lxml==5.3.0"
+
+      - name: Build structured text layers for all entries
+        run: |
+          python shuowen/tools/build_structured_layers.py /tmp/upstream-shuowen/Codes/data shuowen/autonomous-run/structured-layers
+
+      - name: Audit effective Word formatting and source text
+        run: |
+          python shuowen/tools/audit_effective_source_formatting.py /tmp/upstream-shuowen shuowen/autonomous-run/effective-format-source-audit
+
+      - name: Audit cross-version recovery, OOXML, images and PUA
+        run: |
+          python shuowen/tools/audit_source_extraction_recovery.py /tmp/upstream-shuowen shuowen/autonomous-run/source-extraction-recovery shuowen/data/radical-aliases.json
+
+      - name: Build integrated whole-book discrepancy index
+        run: |
+          python shuowen/tools/build_integrated_review_index.py shuowen/autonomous-run/effective-format-source-audit shuowen/autonomous-run/source-extraction-recovery shuowen/autonomous-run/integrated-review-index
+
+      - name: Inventory editorial layers in all three Word versions
+        run: |
+          python shuowen/tools/build_editorial_layer_inventory.py /tmp/upstream-shuowen shuowen/autonomous-run/editorial-layer-inventory.json
+
+      - name: Classify editor comments and editorial markers
+        run: |
+          python shuowen/tools/classify_editorial_material.py /tmp/upstream-shuowen shuowen/autonomous-run/editorial-classification
+
+      - name: Validate counts, uniqueness, provenance and non-adjudication rules
+        shell: bash
+        run: |
+          python - <<'PY'
+          import csv, json, pathlib, sys
+          root = pathlib.Path("shuowen/autonomous-run")
+          csv.field_size_limit(sys.maxsize)
+
+          def read_csv(path):
+              with path.open(encoding="utf-8-sig", newline="") as f:
+                  return list(csv.DictReader(f))
+
+          layers = json.loads((root/"structured-layers/shuowen-layered-validation.json").read_text(encoding="utf-8"))
+          index = json.loads((root/"integrated-review-index/shuowen-integrated-review-index-summary.json").read_text(encoding="utf-8"))
+          recovery = json.loads((root/"source-extraction-recovery/source-extraction-recovery-summary.json").read_text(encoding="utf-8"))
+
+          assert layers["source_json_files"] == 9833, layers
+          assert layers["unique_ids"] == 9833, layers
+          assert not layers["duplicate_ids"], layers
+          assert not layers["missing_required_fields"], layers
+
+          all_rows = read_csv(root/"integrated-review-index/shuowen-integrated-review-index.csv")
+          queue = read_csv(root/"integrated-review-index/shuowen-comparison-priority-queue.csv")
+          assert len(all_rows) == 9833, len(all_rows)
+          assert len({r["json_id"] for r in all_rows}) == 9833
+          assert len(queue) == index["comparison_priority_rows"]
+          assert all(r["editorial_decision"] == "pending_manual_review" for r in queue)
+          assert all(r["editorial_decision"] in ("pending_manual_review", "not_adjudicated") for r in all_rows)
+
+          recovery_queue = read_csv(root/"source-extraction-recovery/source-extraction-consolidated-review-queue.csv")
+          assert len(recovery_queue) == recovery["consolidated_review_queue_rows"]
+          assert len({r["json_id"] for r in recovery_queue}) == len(recovery_queue)
+          assert recovery["ooxml_parts_with_parse_errors"] == 0, recovery
+          assert recovery["ooxml_media_files"] > 0, recovery
+          assert recovery["ooxml_relationship_rows"] > 0, recovery
+
+          required = [
+              root/"effective-format-source-audit/effective-format-source-audit.csv",
+              root/"effective-format-source-audit/effective-format-source-review-text.csv",
+              root/"source-extraction-recovery/source-extraction-media-inventory.csv",
+              root/"source-extraction-recovery/source-extraction-relationships.csv",
+              root/"editorial-layer-inventory.json",
+              root/"editorial-layer-inventory.md",
+              root/"editorial-classification/editorial-layer-classification-summary.json",
+          ]
+          assert all(p.is_file() and p.stat().st_size > 0 for p in required), [str(p) for p in required if not p.is_file() or p.stat().st_size == 0]
+
+          report = {
+              "review_branch": "shuowen-review",
+              "json_entries_checked": layers["source_json_files"],
+              "unique_ids": layers["unique_ids"],
+              "priority_queue_rows": len(queue),
+              "recovery_queue_rows": len(recovery_queue),
+              "effective_format_status_counts": index["effective_format_status_counts"],
+              "ooxml_parts_scanned": recovery["ooxml_parts_scanned"],
+              "ooxml_media_files": recovery["ooxml_media_files"],
+              "ooxml_unique_media_hashes": recovery["ooxml_media_unique_hashes"],
+              "editorial_decisions_made_by_automation": 0,
+              "source_text_mutations": 0,
+              "validation": "passed"
+          }
+          (root/"AUTONOMOUS-RUN-SUMMARY.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\\n", encoding="utf-8")
+          lines = [
+              "# 《说文解字》全书自动审校运行报告",
+              "",
+              "- 分支：shuowen-review",
+              "- 全书字头检查数：%s" % report["json_entries_checked"],
+              "- 唯一字头 ID：%s" % report["unique_ids"],
+              "- 差异优先队列：%s" % report["priority_queue_rows"],
+              "- 原件恢复待审队列：%s" % report["recovery_queue_rows"],
+              "- OOXML 部件扫描数：%s" % report["ooxml_parts_scanned"],
+              "- Word 媒体文件：%s（唯一哈希 %s）" % (report["ooxml_media_files"], report["ooxml_unique_media_hashes"]),
+              "- 自动作出的学术裁定：0",
+              "- 自动改写正文：0",
+              "- 结构验证：通过",
+              "",
+              "本流水线完成全书批量数据检查和证据索引生成；相似度、颜色、格式、图片关联仅作为检索证据，不等同于校勘结论。未获可靠证据支持的正文保持不变。",
+              "",
+              "## 差异状态分布",
+              "",
+              *["- %s：%s" % (k, v) for k, v in report["effective_format_status_counts"].items()],
+          ]
+          (root/"AUTONOMOUS-RUN-REPORT.md").write_text("\\n".join(lines)+"\\n", encoding="utf-8")
+          summary = "\\n".join(lines)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(summary)
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload complete full-book review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuowen-autonomous-full-book-review-${{ github.run_number }}
+          path: shuowen/autonomous-run/
+          if-no-files-found: error
+          retention-days: 90
