@@ -2,6 +2,17 @@ name: Shuowen autonomous full-book review
 
 on:
   workflow_dispatch:
+    inputs:
+      ai_review_limit:
+        description: 'Maximum P1 candidates to send to AI in this run'
+        required: false
+        default: '100'
+        type: string
+      ai_review_batch_size:
+        description: 'Records per model request (1-10)'
+        required: false
+        default: '5'
+        type: string
   push:
     branches:
       - shuowen-review
@@ -78,6 +89,19 @@ jobs:
         run: |
           python shuowen/tools/classify_editorial_material.py /tmp/upstream-shuowen shuowen/autonomous-run/editorial-classification
 
+      - name: Run evidence-bounded AI editorial triage (or prepare queue if key is absent)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_REVIEW_MODEL: ${{ vars.SHUOWEN_REVIEW_MODEL || 'gpt-4.1-mini' }}
+          AI_REVIEW_BASE_URL: ${{ vars.SHUOWEN_REVIEW_BASE_URL || 'https://api.openai.com/v1' }}
+        run: |
+          python shuowen/tools/run_ai_editorial_review.py \
+            --input-csv shuowen/autonomous-run/integrated-review-index/manual-review-batch-P1.csv \
+            --layers-jsonl shuowen/autonomous-run/structured-layers/shuowen-layered.jsonl \
+            --output-dir shuowen/autonomous-run/ai-editorial-review \
+            --limit "${{ inputs.ai_review_limit || '100' }}" \
+            --batch-size "${{ inputs.ai_review_batch_size || '5' }}"
+
       - name: Validate counts, uniqueness, provenance and non-adjudication rules
         shell: bash
         run: |
@@ -122,6 +146,10 @@ jobs:
               root/"editorial-layer-inventory.json",
               root/"editorial-layer-inventory.md",
               root/"editorial-classification/editorial-layer-classification-summary.json",
+              root/"ai-editorial-review/ai-review-candidates.jsonl",
+              root/"ai-editorial-review/ai-review-manifest.json",
+              root/"ai-editorial-review/ai-review-summary.json",
+              root/"ai-editorial-review/AI-REVIEW-REPORT.md",
           ]
           assert all(p.is_file() and p.stat().st_size > 0 for p in required), [str(p) for p in required if not p.is_file() or p.stat().st_size == 0]
 
@@ -137,6 +165,7 @@ jobs:
               "ooxml_unique_media_hashes": recovery["ooxml_media_unique_hashes"],
               "editorial_decisions_made_by_automation": 0,
               "source_text_mutations": 0,
+              "ai_review": json.loads((root/"ai-editorial-review/ai-review-summary.json").read_text(encoding="utf-8")),
               "validation": "passed"
           }
           (root/"AUTONOMOUS-RUN-SUMMARY.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
