@@ -123,7 +123,8 @@ for e in entries:
  rows.append({"id":e["id"],"wordhead":e["wordhead"],"volume":e["volume"],"radical":e["radical"],"paragraph":p["paragraph"],"candidate_count":1,"json_chars":len(e["source"]),"direct_or_inherited_marked_chars":len(p["marked"]),"near_marked_chars":len(p["near"]),"similarity":round(ratio,4),"source_sha256":sha(e["source"]),"word_sha256":sha(p["marked"]),"status":status,**(diff_profile(a,b) if status in ("containment","sequence_comparison_needed") else {})})
  counts[status]+=1
 with (out/"effective-format-source-audit.csv").open("w",encoding="utf-8-sig",newline="") as f:
- w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+ fieldnames=list(dict.fromkeys(k for row in rows for k in row))
+ w=csv.DictWriter(f,fieldnames=fieldnames); w.writeheader(); w.writerows(rows)
 summary={"json_entries":len(entries),"docx_paragraphs":len(doc.paragraphs),"statuses":dict(counts),"effective_color_char_counts":dict(run_stats),"top_style_format_combinations":[{"character_style":k[0],"color_source":k[1],"bold_source":k[2],"chars":v} for k,v in style_stats.most_common(60)],"limitations":["python-docx style inheritance is resolved for run and paragraph style chains; document defaults and theme color transforms are reported only indirectly and may require OOXML-level review.","The color #660000 plus bold is a source-text indicator, not an authority judgment.","No source text is exported; CSV contains hashes, counts, IDs, status and structural diff metrics only."]}
 (out/"effective-format-source-audit-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 (out/"effective-format-source-audit-report.md").write_text("# Word 原文格式继承审计\n\n"+"\n".join(f"- {k}: {v}" for k,v in summary.items())+"\n",encoding="utf-8")
