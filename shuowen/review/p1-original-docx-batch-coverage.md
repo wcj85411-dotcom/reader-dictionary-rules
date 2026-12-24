@@ -5,7 +5,7 @@ Branch: `shuowen-review`
 
 ## Scope
 
-This pass processed all **324 unique entries** in `manual-review-batch-P1.csv` against the three staged original Word files. Each DOCX was indexed across all paragraphs by exact headword-at-paragraph-start matching. For each target and version, the audit recorded paragraph index, paragraph-text SHA-256, red/bold run text, embedded image count, and embedded image SHA-256 values. The full row-level evidence export is retained separately as `p1-original-docx-evidence-324.csv`.
+This pass processed all **324 unique entries** in `manual-review-batch-P1.csv` against the three staged original Word files. Each DOCX was indexed across all paragraphs by exact headword-at-paragraph-start matching. For each target and version, the audit recorded paragraph index, paragraph-text SHA-256, red/bold run text, embedded image count, and embedded image SHA-256 values. The full row-level evidence export `p1-original-docx-evidence-324.csv` was generated and checked in this work session; it is supplied as a companion download, but is not yet committed to the repository.
 
 The staged source package SHA256 manifest was checked successfully for all three DOCX files.
 
