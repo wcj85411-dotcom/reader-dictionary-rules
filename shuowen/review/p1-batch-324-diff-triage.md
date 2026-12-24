@@ -31,6 +31,25 @@ These are resolved only as **no lexical difference between the compared text str
 
 134 entries differ only by `從` versus `从` after normalization. They should be handled as one global editorial-style decision rather than 134 separate textual corrections. No automatic replacement was made.
 
+
+## Further breakdown of the 132 length-changing entries
+
+A second pass used character-level sequence alignment after the same punctuation/marker normalization:
+
+| Pattern | Count |
+|---|---:|
+| Marked text has insertions only | 97 |
+| Marked text has deletions only | 33 |
+| Mixed insertion/deletion/replacement | 2 |
+| **Total** | **132** |
+
+Examples requiring special care:
+- Deletion candidates: 沇 loses 泲; 𨤝 loses 𠬞; 央 loses 介; 𧇽 loses 𢌿. These are not accepted as errors until source image and text-layer provenance are checked.
+- Insertion candidates: 玉/王 add 古文 labels; 示 adds 三𠂹; 眞 adds 八; 弱 adds 𢎥; 籚 adds 語. Such insertions may be restoration, variant-layer material, or editorial additions; they are not automatically valid.
+- Mixed cases: 亥 and 酉 include both component substitutions and added formulaic text.
+
+This breakdown narrows the next manual pass to 33 deletion-only cases first, because possible loss of source content is the most consequential class. It does not change any editorial decision.
+
 ## Remaining workload
 
 - 54 same-length substitutions require character/glyph evidence.
