@@ -9,6 +9,8 @@ def read_csv(path):
     with path.open(encoding="utf-8-sig",newline="") as f:
         return list(csv.DictReader(f))
 fmt=read_csv(effective/"effective-format-source-audit.csv")
+review_text=read_csv(effective/"effective-format-source-review-text.csv")
+review_text_by_id={r["id"]:r for r in review_text}
 rec=read_csv(recovery/"source-extraction-consolidated-review-queue.csv")
 by_id={r["json_id"]:r for r in rec}
 assert len(fmt)==9833, len(fmt)
@@ -64,6 +66,10 @@ for row in rows:
     priority.append({**row,"retrieval_priority":band,"length_delta":delta,
                      "priority_rule":"Similarity and length delta only order review; no editorial decision."})
 priority.sort(key=lambda x:(-float(x["similarity"] or 0),int(x["length_delta"]),int(x["json_id"])))
+p1=[{**r,**review_text_by_id[r["json_id"]]} for r in priority if r["retrieval_priority"]=="P1_high_similarity" and r["json_id"] in review_text_by_id]
+with (out/"manual-review-batch-P1.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    w=csv.DictWriter(f,fieldnames=list(p1[0]));w.writeheader();w.writerows(p1)
+assert len(p1)==324, len(p1)
 with (out/"shuowen-comparison-priority-queue.csv").open("w",encoding="utf-8-sig",newline="") as f:
     w=csv.DictWriter(f,fieldnames=list(priority[0]));w.writeheader();w.writerows(priority)
 priority_counts=collections.Counter(r["retrieval_priority"] for r in priority)
