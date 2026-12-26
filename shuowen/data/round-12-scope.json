@@ -1,0 +1,21 @@
+{
+  "project": "shuowen",
+  "round": 12,
+  "branch": "shuowen-review",
+  "scope": {
+    "id_start": 8848,
+    "id_end": 9833,
+    "expected_entries": 986
+  },
+  "purpose": "Verify and recover the final previously unverified 986-entry range; do not count it toward coverage until a complete batch and validation evidence are produced.",
+  "acceptance": [
+    "Use pinned upstream source revision 6553a350763ce4feca2c5d1cc2cad7e594dc2975 and preserve source JSON unchanged.",
+    "Produce a complete JSONL batch for every ID 8848-9833, with no duplicate or missing IDs.",
+    "Record per-entry source text and commentary layer counts, variants, xuan_note, kai_note, and PUA occurrences.",
+    "Include validation summary, exact entry count, ID coverage, and SHA-256 for the batch.",
+    "Compare with previous round artifacts and exclude duplicate IDs from cumulative coverage.",
+    "Do not claim academic adjudication from structural checks alone."
+  ],
+  "status": "requested",
+  "created_for": "round-12 execution scope"
+}
