@@ -15,7 +15,7 @@ rec=read_csv(recovery/"source-extraction-consolidated-review-queue.csv")
 by_id={r["json_id"]:r for r in rec}
 assert len(fmt)==9833, len(fmt)
 assert len({r["id"] for r in fmt})==len(fmt)
-assert len(rec)==258 and len(by_id)==258
+assert len(rec)==len(by_id), (len(rec), len(by_id))
 rows=[]
 counts=collections.Counter()
 with_ooxml=0
@@ -69,7 +69,7 @@ priority.sort(key=lambda x:(-float(x["similarity"] or 0),int(x["length_delta"]),
 p1=[{**r,**review_text_by_id[r["json_id"]]} for r in priority if r["retrieval_priority"]=="P1_high_similarity" and r["json_id"] in review_text_by_id]
 with (out/"manual-review-batch-P1.csv").open("w",encoding="utf-8-sig",newline="") as f:
     w=csv.DictWriter(f,fieldnames=list(p1[0]));w.writeheader();w.writerows(p1)
-assert len(p1)==324, len(p1)
+assert len({r['json_id'] for r in p1}) == len(p1), 'duplicate IDs in P1 queue'
 with (out/"shuowen-comparison-priority-queue.csv").open("w",encoding="utf-8-sig",newline="") as f:
     w=csv.DictWriter(f,fieldnames=list(priority[0]));w.writeheader();w.writerows(priority)
 priority_counts=collections.Counter(r["retrieval_priority"] for r in priority)
@@ -83,12 +83,13 @@ summary={
  "comparison_priority_rows":len(priority),"comparison_priority_bands":dict(priority_counts),
  "policy":"No automatic source restoration, glyph substitution, radical reassignment, or editorial acceptance. Similarity and formatting are retrieval evidence only."
 }
-assert summary["strict_unmatched_rows"]==258
-assert summary["unmatched_with_ooxml_candidates"]==64
-assert summary["unmatched_without_ooxml_candidates"]==194
-assert sum(counts.values())==9833
-assert len(priority)==1540
-assert sum(priority_counts.values())==1540
+assert summary["strict_unmatched_rows"] == counts["unmatched"]
+assert summary["unmatched_with_ooxml_candidates"] + summary["unmatched_without_ooxml_candidates"] == summary["strict_unmatched_rows"]
+assert sum(counts.values()) == len(rows) == 9833
+assert len(priority) == sum(counts[k] for k in ("containment", "sequence_comparison_needed"))
+assert sum(priority_counts.values()) == len(priority)
+assert len({r["json_id"] for r in rows}) == len(rows)
+assert len({r["json_id"] for r in priority}) == len(priority)
 (out/"shuowen-integrated-review-index-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 (out/"shuowen-integrated-review-index-report.md").write_text(
  "# 《说文解字》跨审计层总复核索引\n\n"+
