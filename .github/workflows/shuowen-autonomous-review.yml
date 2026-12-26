@@ -46,19 +46,34 @@ jobs:
           ref: shuowen-review
           fetch-depth: 1
 
-      - name: Fetch upstream source once
+      - name: Fetch pinned JSON source and pinned Word source
         shell: bash
         run: |
-          git init /tmp/upstream-shuowen
-          git -C /tmp/upstream-shuowen remote add origin https://github.com/lagrange-landada/shuowen.git
-          git -C /tmp/upstream-shuowen fetch --depth 1 origin 6553a350763ce4feca2c5d1cc2cad7e594dc2975
-          git -C /tmp/upstream-shuowen checkout --detach FETCH_HEAD
-          git -C /tmp/upstream-shuowen rev-parse HEAD | tee /tmp/upstream-sha.txt
+          # JSON dataset: this commit belongs to shuowenjiezi/shuowen.
+          git init /tmp/upstream-json
+          git -C /tmp/upstream-json remote add origin https://github.com/shuowenjiezi/shuowen.git
+          git -C /tmp/upstream-json fetch --depth 1 origin 6553a350763ce4feca2c5d1cc2cad7e594dc2975
+          git -C /tmp/upstream-json checkout --detach FETCH_HEAD
+          git -C /tmp/upstream-json rev-parse HEAD | tee /tmp/upstream-sha.txt
           test "$(cat /tmp/upstream-sha.txt)" = "6553a350763ce4feca2c5d1cc2cad7e594dc2975"
-          test -d /tmp/upstream-shuowen/Codes/data
-          test -f "/tmp/upstream-shuowen/A说文解字可编辑版.docx"
-          test -f "/tmp/upstream-shuowen/A说文解字_段注自改白文本.docx"
-          test -f "/tmp/upstream-shuowen/A说文解字可编辑版（笔记版）.docx"
+          test -d /tmp/upstream-json/data
+          test "$(find /tmp/upstream-json/data -maxdepth 1 -name '*.json' | wc -l)" -eq 9833
+
+          # Word evidence files: pin the verified Lagrange source revision separately.
+          git init /tmp/upstream-word
+          git -C /tmp/upstream-word remote add origin https://github.com/lagrange-landada/shuowen.git
+          git -C /tmp/upstream-word fetch --depth 1 origin 4ca525017d7e5559115fb3134cee2e7d1883f17d
+          git -C /tmp/upstream-word checkout --detach FETCH_HEAD
+          git -C /tmp/upstream-word rev-parse HEAD | tee /tmp/upstream-word-sha.txt
+          test "$(cat /tmp/upstream-word-sha.txt)" = "4ca525017d7e5559115fb3134cee2e7d1883f17d"
+          test -f "/tmp/upstream-word/A说文解字可编辑版.docx"
+          test -f "/tmp/upstream-word/A说文解字_段注自改白文本.docx"
+          test -f "/tmp/upstream-word/A说文解字可编辑版（笔记版）.docx"
+
+          # Preserve the legacy directory contract expected by audit scripts.
+          mkdir -p /tmp/upstream-shuowen/Codes
+          ln -s /tmp/upstream-json/data /tmp/upstream-shuowen/Codes/data
+          cp /tmp/upstream-word/*.docx /tmp/upstream-shuowen/
 
       - name: Set up supported Python runtime
         uses: actions/setup-python@v5
