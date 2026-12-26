@@ -1,0 +1,23 @@
+{
+  "records": 1969,
+  "unique_ids": 1969,
+  "triage_class_counts": {
+    "A_text_normalized_match": 1309,
+    "B_Word_has_additional_text_or_editorial_content": 144,
+    "B_JSON_has_additional_text_or_segmentation": 12,
+    "C_sequence_or_glyph_difference_review": 457,
+    "D_no_effective_text_match": 47
+  },
+  "rounds": {
+    "11": 983,
+    "12": 986
+  },
+  "p1_candidates": 169,
+  "recovery_candidates": 47,
+  "original_docx_match_any": 1925,
+  "records_with_drawing": 710,
+  "records_with_pua": 2,
+  "academic_adjudications": 0,
+  "source_mutations": 0,
+  "original_page_verified": 0
+}
