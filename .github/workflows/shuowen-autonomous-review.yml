@@ -107,6 +107,15 @@ jobs:
         run: |
           python shuowen/tools/build_integrated_review_index.py shuowen/autonomous-run/effective-format-source-audit shuowen/autonomous-run/source-extraction-recovery shuowen/autonomous-run/integrated-review-index
 
+      - name: Audit original DOCX evidence for rounds 11 and 12
+        run: |
+          python shuowen/tools/audit_round11_12_original_docx_evidence.py \
+            --layers shuowen/autonomous-run/structured-layers/shuowen-layered.jsonl \
+            --word-root /tmp/upstream-shuowen \
+            --effective-dir shuowen/autonomous-run/effective-format-source-audit \
+            --recovery-dir shuowen/autonomous-run/source-extraction-recovery \
+            --out shuowen/autonomous-run/round11-12-original-docx-evidence
+
       - name: Inventory editorial layers in all three Word versions
         run: |
           python shuowen/tools/build_editorial_layer_inventory.py /tmp/upstream-shuowen shuowen/autonomous-run/editorial-layer-inventory.json
