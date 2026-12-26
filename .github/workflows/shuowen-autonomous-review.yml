@@ -49,8 +49,12 @@ jobs:
       - name: Fetch upstream source once
         shell: bash
         run: |
-          git clone --depth 1 https://github.com/lagrange-landada/shuowen.git /tmp/upstream-shuowen
+          git init /tmp/upstream-shuowen
+          git -C /tmp/upstream-shuowen remote add origin https://github.com/lagrange-landada/shuowen.git
+          git -C /tmp/upstream-shuowen fetch --depth 1 origin 6553a350763ce4feca2c5d1cc2cad7e594dc2975
+          git -C /tmp/upstream-shuowen checkout --detach FETCH_HEAD
           git -C /tmp/upstream-shuowen rev-parse HEAD | tee /tmp/upstream-sha.txt
+          test "$(cat /tmp/upstream-sha.txt)" = "6553a350763ce4feca2c5d1cc2cad7e594dc2975"
           test -d /tmp/upstream-shuowen/Codes/data
           test -f "/tmp/upstream-shuowen/A说文解字可编辑版.docx"
           test -f "/tmp/upstream-shuowen/A说文解字_段注自改白文本.docx"
@@ -68,6 +72,13 @@ jobs:
       - name: Build structured text layers for all entries
         run: |
           python shuowen/tools/build_structured_layers.py /tmp/upstream-shuowen/Codes/data shuowen/autonomous-run/structured-layers
+
+      - name: Build and validate round 11 and 12 ID-scoped recovery batches
+        run: |
+          python shuowen/tools/build_round_batches.py \
+            shuowen/autonomous-run/structured-layers/shuowen-layered.jsonl \
+            shuowen/autonomous-run/round-batches \
+            "$(cat /tmp/upstream-sha.txt)"
 
       - name: Audit effective Word formatting and source text
         run: |
