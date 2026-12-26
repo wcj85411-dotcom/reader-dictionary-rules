@@ -1,0 +1,20 @@
+{
+  "project": "shuowen",
+  "round": 11,
+  "branch": "shuowen-review",
+  "scope": {
+    "id_start": 2950,
+    "id_end": 3932,
+    "expected_entries": 983
+  },
+  "purpose": "Recover the previously unverified coverage gap before counting the final 986 entries (8848-9833).",
+  "acceptance": [
+    "Use the pinned upstream source revision and preserve source JSON unchanged.",
+    "Produce a complete JSONL batch for every ID in the scope, with no duplicate or missing IDs.",
+    "Record per-entry layer counts, variants, xuan_note, kai_note, and PUA occurrences.",
+    "Include validation summary and SHA-256 for the batch.",
+    "Do not claim academic adjudication from structural checks alone."
+  ],
+  "status": "requested",
+  "created_for": "round-11 execution trigger"
+}
