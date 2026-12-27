@@ -17,9 +17,19 @@
     "占位符/字形标记/抽取符号差异": 25,
     "规范化后序列一致": 2
   },
+  "subcategories": {
+    "篇末部属归属公式": 296,
+    "古文/籀文/异体说明增删": 201,
+    "Word标记文本单向增文": 214,
+    "源文本单向缺失候选": 85,
+    "字形/词语替换": 98,
+    "多处复合差异": 23,
+    "标记/占位符/字形描述": 11,
+    "规范化后序列一致": 2
+  },
   "original_page_verified": 0,
   "academic_final_readings": 0,
   "source_mutations": 0,
-  "csv_sha256": "35deaa846cc05df22122e110f2bd727ed052930cd9172b53b5cb37a3c5257603",
+  "csv_sha256": "5399e70578ca12d44c595c526f744a231647c361088e3c5f249933f788709407",
   "status": "completed_as_batch_triage_not_final_collation"
 }
