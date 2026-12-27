@@ -1,0 +1,25 @@
+{
+  "round": 13,
+  "source_queue": "shuowen-comparison-priority-queue.csv",
+  "source_text": "effective-format-source-review-text.csv",
+  "upstream_commit": "6553a350763ce4feca2c5d1cc2cad7e594dc2975",
+  "source_layer_sha256": "33215b5cd214b463afa96f81bca1c894437cca387274acf1b6edc6b278209f92",
+  "selection_rule": "1543 priority rows minus previously processed round11 (2950-3932) and round12 (8848-9833) ranges; paired text evidence required",
+  "records": 930,
+  "unique_ids": 930,
+  "coverage_of_full_book_pct": 9.46,
+  "excluded_previous_scope_rows": 613,
+  "categories": {
+    "短语/结构性增删候选": 707,
+    "单字替换/异体字形差异": 86,
+    "单字增删/疑似图像字或抽取缺失": 60,
+    "复合文字序列差异": 50,
+    "占位符/字形标记/抽取符号差异": 25,
+    "规范化后序列一致": 2
+  },
+  "original_page_verified": 0,
+  "academic_final_readings": 0,
+  "source_mutations": 0,
+  "csv_sha256": "35deaa846cc05df22122e110f2bd727ed052930cd9172b53b5cb37a3c5257603",
+  "status": "completed_as_batch_triage_not_final_collation"
+}
