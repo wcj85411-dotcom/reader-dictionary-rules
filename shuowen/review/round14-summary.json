@@ -1,0 +1,22 @@
+{
+  "round": 14,
+  "records": 786,
+  "unique_ids": 786,
+  "coverage_pct": 7.99,
+  "direction_counts": {
+    "Word标记文本包含源文本": 725,
+    "源文本包含Word标记文本": 61
+  },
+  "subcategory_counts": {
+    "篇末部属归属公式增文候选": 323,
+    "古文/籀文/异体说明增文候选": 194,
+    "引文/训释增文候选": 143,
+    "Word标记文本额外内容候选": 65,
+    "源文本额外内容/Word抽取缺失候选": 61
+  },
+  "original_page_verified": 0,
+  "academic_final_readings": 0,
+  "source_mutations": 0,
+  "csv_sha256": "56f52ca1884c3ad95a9bbb42b8eb7da6bdeb03adfa6d45181877d46bba33d972",
+  "status": "completed_as_containment_and_layer_classification_not_final_collation"
+}
