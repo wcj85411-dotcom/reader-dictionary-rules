@@ -1,0 +1,26 @@
+{
+  "round": 15,
+  "total": 265,
+  "status_counts": {
+    "unmatched": 256,
+    "ambiguous": 9
+  },
+  "category_counts": {
+    "当前抽取材料无候选": 193,
+    "存在段落候选但未形成有效文本匹配": 57,
+    "仅OOXML/批注层候选": 6,
+    "多候选冲突/重复字头待判": 9
+  },
+  "priority_counts": {
+    "P1": 50,
+    "P2": 215
+  },
+  "drawing_true": 35,
+  "pua_true": 0,
+  "unique_ids_with_detailed_candidate_rows": 57,
+  "original_page_verified": 0,
+  "scholarly_adjudications": 0,
+  "source_text_modified": 0,
+  "word_files_modified": 0,
+  "limitation": "完成265条未匹配/歧义记录的证据分层与逐条处置路线；不是原页校勘或学术定字。"
+}
